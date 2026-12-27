@@ -22,13 +22,37 @@ function getCall(fetchImpl: typeof fetch, index = 0): [string, RequestInit] {
 }
 
 const sampleResponse: NetworkMapResponse = {
+  version: 2,
   generatedAt: '2026-05-20T00:00:00.000Z',
   expiresAt: '2026-05-27T00:00:00.000Z',
-  graph: {
-    nodes: [{ did: 'did:plc:a', handle: 'a.test', displayName: 'A', avatar: null, degree: 1 }],
-    edges: [{ source: 'did:plc:a', target: 'did:plc:b', mutual: true, sources: ['sifa'] }],
-  },
-  stats: { totalNodes: 1, totalEdges: 1, mutualCount: 1, sources: { sifa: 1 } },
+  viewer: { did: 'did:plc:me', handle: 'me.test', displayName: 'Me' },
+  nodes: [
+    {
+      did: 'did:plc:a',
+      handle: 'a.test',
+      displayName: 'A',
+      x: -120.5,
+      y: 40,
+      group: 0,
+      subgroup: 0,
+      followsYou: true,
+      links: 1,
+    },
+    {
+      did: 'did:plc:b',
+      handle: 'b.test',
+      displayName: 'B',
+      x: 98,
+      y: -12.25,
+      group: 0,
+      subgroup: 1,
+      followsYou: false,
+      links: 1,
+    },
+  ],
+  edges: [[0, 1, 1]],
+  groups: [{ id: 0, parent: null, size: 2, x: -11.25, y: 13.875, members: [0, 1] }],
+  stats: { people: 2, links: 1, backboneLinks: 1, mutualLinks: 1, loose: 0 },
 };
 
 const sampleJob: NetworkMapGenerationJob = {
@@ -38,6 +62,16 @@ const sampleJob: NetworkMapGenerationJob = {
   progress: 25,
   createdAt: '2026-05-20T00:00:00.000Z',
 };
+
+describe('isNetworkMapResponse', () => {
+  it('recognises a v2 map', () => {
+    expect(isNetworkMapResponse(sampleResponse)).toBe(true);
+  });
+
+  it('rejects a pending job', () => {
+    expect(isNetworkMapResponse({ jobId: 'job-1', status: 'pending' })).toBe(false);
+  });
+});
 
 describe('initiateNetworkMapGeneration', () => {
   it('POSTs to /api/network-map/generate with credentials', async () => {
@@ -61,7 +95,7 @@ describe('initiateNetworkMapGeneration', () => {
     const result = await initiateNetworkMapGeneration({ ...baseConfig, fetch: fetchImpl });
     expect(isNetworkMapResponse(result)).toBe(true);
     if (isNetworkMapResponse(result)) {
-      expect(result.graph.nodes).toHaveLength(1);
+      expect(result.nodes).toHaveLength(2);
     }
   });
 });
@@ -101,15 +135,5 @@ describe('fetchNetworkMap', () => {
     expect(url).toBe('https://api.example/api/network-map');
     expect(init.credentials).toBe('include');
     expect(init.cache).toBe('no-store');
-  });
-});
-
-describe('isNetworkMapResponse', () => {
-  it('returns true for a response with a graph key', () => {
-    expect(isNetworkMapResponse(sampleResponse)).toBe(true);
-  });
-
-  it('returns false for a pending job payload', () => {
-    expect(isNetworkMapResponse({ jobId: 'job-1', status: 'pending' })).toBe(false);
   });
 });
