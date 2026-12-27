@@ -7,6 +7,7 @@ import {
   partialDateSchema,
   selfLabelsSchema,
   skillRefSchema,
+  toolRefSchema,
 } from './shared.js';
 
 // Portable org entity identifier (Wikidata/ROR/LEI URI) from the typeahead.
@@ -45,6 +46,8 @@ export const ProfilePositionRecordSchema = z
     // id.sifa.defs#skillRef -- at-uri only, no cid. Skills are mutable records
     // in the same repo, so the ref resolves live rather than pinning a version.
     skills: z.array(skillRefSchema).max(50).optional(),
+    // id.sifa.defs#toolRef -- at-uri only, no cid; same shape as `tools` on project.
+    tools: z.array(toolRefSchema).max(50).optional(),
     isPrimary: z.boolean().optional(),
     labels: selfLabelsSchema.optional(),
     createdAt: datetimeSchema,

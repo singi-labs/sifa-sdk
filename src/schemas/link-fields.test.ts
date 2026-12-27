@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ProfileEducationRecordSchema,
   ProfileInvolvementRecordSchema,
+  ProfilePositionRecordSchema,
   ProfileProjectRecordSchema,
   ProfileSkillRecordSchema,
   toolRefSchema,
@@ -36,6 +37,11 @@ describe.each([
     'ProfileInvolvementRecordSchema',
     ProfileInvolvementRecordSchema,
     { kind: 'id.sifa.defs#involvementOpenSource', createdAt },
+  ],
+  [
+    'ProfilePositionRecordSchema',
+    ProfilePositionRecordSchema,
+    { title: 'Data engineer', startedAt: '2024-03', createdAt },
   ],
   ['ProfileSkillRecordSchema', ProfileSkillRecordSchema, { name: 'Photo editing', createdAt }],
 ] as const)('%s tools', (_name, schema, base) => {

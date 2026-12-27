@@ -586,6 +586,25 @@ describe('PositionWriteSchema (entityRef added in this PR)', () => {
   });
 });
 
+describe('PositionWriteSchema tools', () => {
+  const uri = 'at://did:plc:abc123/com.example.tool/3kabctool01';
+  const refs = (n: number) => Array.from({ length: n }, () => ({ uri }));
+  it('accepts up to 50 tool refs, an empty list and null', () => {
+    for (const tools of [refs(1), refs(50), [], null]) {
+      expect(PositionWriteSchema.safeParse({ title: 'Engineer', tools }).success).toBe(true);
+    }
+  });
+  it('rejects 51 tool refs and a non-at-uri', () => {
+    expect(PositionWriteSchema.safeParse({ title: 'Engineer', tools: refs(51) }).success).toBe(
+      false,
+    );
+    expect(
+      PositionWriteSchema.safeParse({ title: 'Engineer', tools: [{ uri: 'https://x.test/t' }] })
+        .success,
+    ).toBe(false);
+  });
+});
+
 describe('CourseWriteSchema (credential + completedAt added in this PR)', () => {
   it('accepts a course with an at-uri credential reference', () => {
     expect(
