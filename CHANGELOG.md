@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.25.5
+
+### Patch Changes
+
+- 41b00bd: Add optional `tools` (up to 50 tool refs) to `ProfilePositionRecordSchema`, `PositionWriteSchema` and the `ProfilePosition` type, and keep them when a skill is linked to or unlinked from a position
+
 ## 0.25.4
 
 ### Patch Changes
