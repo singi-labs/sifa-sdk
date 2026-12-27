@@ -4,6 +4,7 @@ import {
   entityRefSchema,
   partialDateFieldSchema,
   skillRefSchema,
+  toolRefSchema,
   writeLocationSchema,
 } from './shared.js';
 
@@ -36,6 +37,7 @@ export const PositionWriteSchema = z.object({
   startedAt: partialDateFieldSchema,
   endedAt: partialDateFieldSchema,
   skills: z.array(skillRefSchema).max(50).nullable().optional(),
+  tools: z.array(toolRefSchema).max(50).nullable().optional(),
 });
 
 export type PositionWriteInput = z.infer<typeof PositionWriteSchema>;

@@ -121,6 +121,18 @@ describe('positions: skill linking', () => {
     expect(body.location).toBeUndefined();
   });
 
+  it('link and unlink carry the position tools through the whole-record PUT', async () => {
+    const tools = [{ uri: 'at://did:plc:x/is.using.item/3kabctool01' }];
+    const position: ProfilePosition = { ...basePosition, tools };
+    const skill: SkillRef = { uri: 'at://did:plc:x/id.sifa.profile.skill/new' };
+    for (const run of [linkSkillToPosition, unlinkSkillFromPosition]) {
+      const fetchImpl = jsonFetch({});
+      await run({ ...baseConfig, fetch: fetchImpl }, position, skill);
+      const [, init] = getCall(fetchImpl);
+      expect((JSON.parse(init.body as string) as { tools?: unknown }).tools).toEqual(tools);
+    }
+  });
+
   it('linkSkillToPosition preserves employmentType, workplaceType, and entityRef', async () => {
     const fetchImpl = jsonFetch({});
     const position: ProfilePosition = {
