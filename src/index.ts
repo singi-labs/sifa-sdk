@@ -64,6 +64,7 @@ export type {
   RelatedIdentifier,
   SkillRef,
   SkillSuggestion,
+  ToolRef,
   TrustStat,
   VerifiedAccount,
   AccountFacetMode,
