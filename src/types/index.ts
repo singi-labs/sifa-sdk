@@ -16,10 +16,6 @@ export interface SkillRef {
   uri: string;
 }
 
-export interface ToolRef {
-  uri: string;
-}
-
 export interface ProfilePosition {
   rkey: string;
   /**
@@ -75,8 +71,6 @@ export interface ProfilePosition {
   onBehalfOfEntityRef?: string;
   workplaceType?: string;
   skills?: SkillRef[];
-  /** Tool item references (`id.sifa.defs#toolRef`) the AppView returns for this role. */
-  tools?: ToolRef[];
   linkedSkills?: ProfileSkill[];
   primary?: boolean;
   hidden?: boolean;
