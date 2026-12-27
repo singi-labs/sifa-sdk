@@ -103,8 +103,6 @@ function buildPositionPayload(
     workplaceType: position.workplaceType,
     entityRef: position.entityRef,
     skills,
-    // Same reason as above: the merge clears `tools` when the PUT omits it.
-    tools: position.tools,
   };
 }
 
