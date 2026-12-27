@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.25.6
+
+### Patch Changes
+
+- 89a2946: Position updates no longer send `tools`; sifa-api keeps them on update. Removes `ProfilePosition.tools` and the `ToolRef` type added in 0.25.5.
+
 ## 0.25.5
 
 ### Patch Changes
