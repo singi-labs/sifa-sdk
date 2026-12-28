@@ -96,6 +96,16 @@ export type {
   ActiveAppView,
   AtfundLinkView,
 } from './types/profile-view.js';
+export {
+  featuredMediaImageView,
+  isMediaDocumentView,
+  isMediaImageView,
+  isMediaVideoView,
+  type MediaDocumentView,
+  type MediaImageView,
+  type MediaVideoView,
+  type MediaView,
+} from './types/media-view.js';
 
 export { PROJECT_ROLES } from './types/index.js';
 

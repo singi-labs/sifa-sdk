@@ -7,6 +7,7 @@
  */
 
 import type { PresentationLinkView, PdsProviderInfo } from './index.js';
+import type { MediaView } from './media-view.js';
 
 export type { PresentationLinkView, PdsProviderInfo };
 
@@ -108,6 +109,10 @@ export interface ProjectView {
   /** AT-URI of the same project as recorded elsewhere, when this entry duplicates another. */
   /** AT-URI of the same record on another person's profile, when they keep one. */
   sameAs?: string;
+  /** Externally hosted artifacts (`id.sifa.defs#artifactLink`), with host verification like involvement links. */
+  links?: InvolvementLinkView[];
+  /** Blob media served through the AppView proxy, in record order; the first image is featured. */
+  media?: MediaView[];
   primary?: boolean;
 }
 
@@ -262,6 +267,8 @@ export interface PresentationDeliveryView {
   coSpeakers?: CoSpeakerView[];
   /** AT-URI of the same session as recorded on another person's profile. */
   sameAs?: string;
+  /** Recording and photos of this occasion, served through the AppView proxy. */
+  media?: MediaView[];
 }
 
 export interface PresentationView {
@@ -273,6 +280,8 @@ export interface PresentationView {
   links?: PresentationLinkView[];
   writeupUri?: string;
   coverImageUrl?: string;
+  /** Slides and images for the talk; `coverImageUrl` stays the hero image. */
+  media?: MediaView[];
   primary?: boolean;
   deliveries: PresentationDeliveryView[];
 }

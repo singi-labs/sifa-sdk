@@ -1,4 +1,6 @@
 import type { AgentRef } from '../schemas/shared.js';
+import type { MediaView } from './media-view.js';
+import type { InvolvementLinkView } from './profile-view.js';
 import type { ProfileTool, ProfileToolRef } from '../schemas/tools.js';
 import type { AccountVerification } from '../taxonomy/verification-providers.js';
 
@@ -377,6 +379,10 @@ export interface ProfileProject {
   sameAs?: string;
   /** Calendar events this project organized or hosted, newest first. */
   events?: ProjectEventView[];
+  /** Externally hosted artifacts (`id.sifa.defs#artifactLink`), with host verification like involvement links. */
+  links?: InvolvementLinkView[];
+  /** Blob media served through the AppView proxy, in record order; the first image is featured. */
+  media?: MediaView[];
   hidden?: boolean;
   /** User-flagged primary project, surfaced in the Highlights block. Ongoing only. */
   primary?: boolean;
@@ -812,6 +818,8 @@ export interface ProfilePresentationDelivery {
   links?: PresentationLinkView[];
   /** at-uri of the linked calendar event, when present. */
   eventUri?: string | null;
+  /** Recording and photos of this occasion, served through the AppView proxy. */
+  media?: MediaView[];
   hidden?: boolean;
 }
 
@@ -828,6 +836,8 @@ export interface ProfilePresentation {
   writeupUri?: string | null;
   /** Resolved URL of the uploaded cover image, when present. */
   coverImageUrl?: string | null;
+  /** Slides and images for the talk; `coverImageUrl` stays the hero image. */
+  media?: MediaView[];
   hidden?: boolean;
   /** User-flagged primary talk, surfaced in the Highlights block. Talks only, not sessions. */
   primary?: boolean;

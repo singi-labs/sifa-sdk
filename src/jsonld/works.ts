@@ -12,6 +12,15 @@ import { normalizeDoi } from '../format/doi.js';
 import { buildTalkSlug } from '../format/talk-slug.js';
 import { filterHidden } from '../profile/section-model.js';
 import { normaliseBaseUrl, profileUrl } from './url.js';
+import {
+  featuredMediaImageView,
+  isMediaDocumentView,
+  isMediaImageView,
+  isMediaVideoView,
+  type MediaDocumentView,
+  type MediaVideoView,
+  type MediaView,
+} from '../types/media-view.js';
 
 const DOI_RESOLVER = 'https://doi.org/';
 const ORCID_RESOLVER = 'https://orcid.org/';
@@ -129,6 +138,7 @@ export interface PresentationDeliveryInput {
   readonly status?: string | null;
   readonly links?: readonly PresentationLinkInput[];
   readonly coSpeakers?: readonly NamedActor[];
+  readonly media?: readonly MediaView[];
   readonly hidden?: boolean;
 }
 
@@ -139,6 +149,7 @@ export interface PresentationInput {
   readonly duration?: { minMinutes: number; maxMinutes?: number } | null;
   readonly coverImageUrl?: string | null;
   readonly links?: readonly PresentationLinkInput[];
+  readonly media?: readonly MediaView[];
   readonly deliveries?: readonly PresentationDeliveryInput[];
   readonly hidden?: boolean;
 }
@@ -208,12 +219,23 @@ export function buildPresentationJsonLd(
   const s = options.sanitize ?? identity;
   const baseUrl = normaliseBaseUrl(options.baseUrl);
   const speaker = authorNode(author, baseUrl, s);
+  const coverImage =
+    presentation.coverImageUrl ?? featuredMediaImageView(presentation.media)?.largeUrl;
 
   const events = visible(presentation.deliveries).map((delivery) => {
     const place = deliveryPlace(delivery, s);
-    const recording = linkOfType(delivery.links, LINK_RECORDING);
+    // A linked recording or slide deck wins; otherwise the uploaded blob takes
+    // the dedicated property, so one artifact never appears as two nodes.
+    const recordingBlob = firstPlayableVideo(delivery.media);
+    const slidesBlob = firstDocument(delivery.media) ?? firstDocument(presentation.media);
+    const recording = linkOfType(delivery.links, LINK_RECORDING) ?? recordingBlob?.url;
     const slides =
-      linkOfType(delivery.links, LINK_SLIDES) ?? linkOfType(presentation.links, LINK_SLIDES);
+      linkOfType(delivery.links, LINK_SLIDES) ??
+      linkOfType(presentation.links, LINK_SLIDES) ??
+      slidesBlob?.url;
+    const promoted = new Set<MediaView>();
+    if (recordingBlob && recording === recordingBlob.url) promoted.add(recordingBlob);
+    if (slidesBlob && slides === slidesBlob.url) promoted.add(slidesBlob);
 
     return {
       '@type': 'Event' as const,
@@ -231,6 +253,7 @@ export function buildPresentationJsonLd(
       ...(slides && {
         workFeatured: { '@type': 'PresentationDigitalDocument' as const, url: slides },
       }),
+      ...associatedMedia(delivery.media, s, promoted),
     };
   });
 
@@ -240,7 +263,9 @@ export function buildPresentationJsonLd(
     name: s(presentation.title),
     ...(presentation.description && { abstract: s(presentation.description) }),
     ...(presentation.duration && { timeRequired: `PT${presentation.duration.minMinutes}M` }),
-    ...(presentation.coverImageUrl && { image: presentation.coverImageUrl }),
+    // The cover image is the hero; without one, the featured media image stands in.
+    ...(coverImage && { image: coverImage }),
+    ...associatedMedia(presentation.media, s),
     author: speaker,
     url: `${baseUrl}/p/${author.handle}/talk/${buildTalkSlug(presentation.title, presentation.rkey)}`,
     ...(events.length > 0 && { subjectOf: events }),
@@ -344,8 +369,103 @@ export interface ProjectInput {
   readonly startDate?: string;
   readonly endDate?: string;
   readonly members?: readonly NamedActor[];
+  readonly media?: readonly MediaView[];
   readonly hidden?: boolean;
 }
+
+/**
+ * `schema:associatedMedia` nodes for a record's media (the term mapping the
+ * lexicon declares): ImageObject, VideoObject or DigitalDocument per item,
+ * with the record's alt as description and caption as caption or name. No
+ * pixel dimensions: `aspectRatio` is a ratio, not a size. A video the serving
+ * AppView does not stream (`playable: false`) and any member this SDK does not
+ * know are left out. Items in `skip` were promoted to a dedicated property
+ * (`recordedIn`, `workFeatured`) and are not repeated here.
+ */
+type AssociatedMediaNode =
+  | {
+      '@type': 'ImageObject';
+      contentUrl: string;
+      thumbnailUrl: string;
+      description: string;
+      caption?: string;
+      encodingFormat: string;
+    }
+  | {
+      '@type': 'DigitalDocument';
+      url: string;
+      name?: string;
+      description: string;
+      encodingFormat: string;
+    }
+  | {
+      '@type': 'VideoObject';
+      contentUrl: string;
+      description: string;
+      caption?: string;
+      encodingFormat: string;
+    };
+
+function associatedMediaNodes(
+  media: readonly MediaView[],
+  s: (v: string) => string,
+  skip: ReadonlySet<MediaView>,
+): AssociatedMediaNode[] {
+  return media.flatMap((m): AssociatedMediaNode[] => {
+    if (skip.has(m)) return [];
+    if (isMediaImageView(m)) {
+      return [
+        {
+          '@type': 'ImageObject' as const,
+          contentUrl: m.largeUrl,
+          thumbnailUrl: m.thumbUrl,
+          description: s(m.alt),
+          ...(m.caption && { caption: s(m.caption) }),
+          encodingFormat: m.mimeType,
+        },
+      ];
+    }
+    if (isMediaDocumentView(m)) {
+      return [
+        {
+          '@type': 'DigitalDocument' as const,
+          url: m.url,
+          ...(m.caption && { name: s(m.caption) }),
+          description: s(m.alt),
+          encodingFormat: m.mimeType,
+        },
+      ];
+    }
+    if (isMediaVideoView(m) && m.playable) {
+      return [
+        {
+          '@type': 'VideoObject' as const,
+          contentUrl: m.url,
+          description: s(m.alt),
+          ...(m.caption && { caption: s(m.caption) }),
+          encodingFormat: m.mimeType,
+        },
+      ];
+    }
+    return [];
+  });
+}
+
+/** The `associatedMedia` property, or nothing when no node remains. */
+function associatedMedia(
+  media: readonly MediaView[] | undefined,
+  s: (v: string) => string,
+  skip: ReadonlySet<MediaView> = new Set(),
+) {
+  if (!media || media.length === 0) return {};
+  const nodes = associatedMediaNodes(media, s, skip);
+  return nodes.length > 0 ? { associatedMedia: nodes } : {};
+}
+
+const firstPlayableVideo = (media: readonly MediaView[] | undefined) =>
+  media?.find((m): m is MediaVideoView => isMediaVideoView(m) && m.playable);
+const firstDocument = (media: readonly MediaView[] | undefined): MediaDocumentView | undefined =>
+  media?.find(isMediaDocumentView);
 
 export function buildProjectJsonLd(
   project: ProjectInput,
@@ -365,5 +485,6 @@ export function buildProjectJsonLd(
     ...(project.startDate && { startDate: project.startDate }),
     ...(project.endDate && { endDate: project.endDate }),
     member: [authorNode(author, baseUrl, s), ...members],
+    ...associatedMedia(project.media, s),
   };
 }
