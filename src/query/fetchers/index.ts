@@ -375,7 +375,7 @@ export {
   isNetworkMapResponse,
   type NetworkMapEdge,
   type NetworkMapGenerationJob,
-  type NetworkMapGraphData,
+  type NetworkMapGroup,
   type NetworkMapNode,
   type NetworkMapPendingJob,
   type NetworkMapResponse,

@@ -1,47 +1,65 @@
 import { apiFetch, apiFetchOrNull, type ApiFetchOptions, type SifaApiConfig } from '../client.js';
 
-/** A node in the personal network graph. */
+/**
+ * A person in the viewer's network map. Positions and groups are computed
+ * on the server when the map is generated, so every visit shows the same
+ * picture.
+ */
 export interface NetworkMapNode {
   did: string;
   handle: string;
   displayName: string;
-  avatar: string | null;
-  /** Number of edges this node participates in within the rendered graph. */
-  degree: number;
-  /** Phase 2: community detection cluster id. */
-  cluster?: number;
-  /** Phase 2: pre-computed layout coordinates. */
-  x?: number;
-  y?: number;
+  /** Layout position, normalised to about -1000..1000. */
+  x: number;
+  y: number;
+  /** Broad group id; -1 means loosely connected (no links to other contacts). */
+  group: number;
+  /** Fine group id inside the broad group; -1 when none. */
+  subgroup: number;
+  /** Whether this person follows the viewer back. */
+  followsYou: boolean;
+  /** Links to other contacts in the full graph (not only the backbone). */
+  links: number;
 }
 
-/** A directed edge in the personal network graph. */
-export interface NetworkMapEdge {
-  source: string;
-  target: string;
-  mutual: boolean;
-  /** Networks this edge was observed in, e.g. `['sifa', 'bluesky']`. */
-  sources: string[];
+/**
+ * A backbone link between two people: indices into `NetworkMapResponse.nodes`
+ * and a mutual flag (1 = they follow each other).
+ */
+export type NetworkMapEdge = [source: number, target: number, mutual: 0 | 1];
+
+/** A broad group (`parent: null`) or a subgroup inside one. */
+export interface NetworkMapGroup {
+  id: number;
+  /** Broad group id for subgroups, `null` for broad groups. */
+  parent: number | null;
+  size: number;
+  /** Centroid of the group's members. */
+  x: number;
+  y: number;
+  /** Up to three node indices with the most links inside the group. */
+  members: number[];
 }
 
-/** The graph payload itself, decoupled from response metadata. */
-export interface NetworkMapGraphData {
-  nodes: NetworkMapNode[];
-  edges: NetworkMapEdge[];
-  /** Phase 2: cluster metadata for legend rendering. */
-  clusters?: Array<{ id: number; label: string; color: string }>;
-}
-
-/** Cached graph response. */
+/** Cached network map, format version 2. */
 export interface NetworkMapResponse {
+  version: 2;
   generatedAt: string;
   expiresAt: string;
-  graph: NetworkMapGraphData;
+  viewer: { did: string; handle: string; displayName: string };
+  nodes: NetworkMapNode[];
+  edges: NetworkMapEdge[];
+  groups: NetworkMapGroup[];
   stats: {
-    totalNodes: number;
-    totalEdges: number;
-    mutualCount: number;
-    sources: Record<string, number>;
+    /** People on the map, excluding the viewer. */
+    people: number;
+    /** Links between contacts in the full graph. */
+    links: number;
+    /** Links kept in the backbone that is drawn and laid out. */
+    backboneLinks: number;
+    mutualLinks: number;
+    /** People with no links to other contacts. */
+    loose: number;
   };
 }
 
@@ -79,7 +97,7 @@ export interface NetworkMapPendingJob {
 export function isNetworkMapResponse(
   value: NetworkMapPendingJob | NetworkMapResponse,
 ): value is NetworkMapResponse {
-  return 'graph' in value;
+  return 'version' in value && value.version === 2;
 }
 
 /**
