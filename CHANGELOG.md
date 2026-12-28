@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.10
+
+### Patch Changes
+
+- 21a7cc1: The network map types now support an optional `avatar` blob CID on `NetworkMapNode` and `viewer` for the image proxy, plus an optional top-level `centreRadius` that keeps the area around the centre free for a viewer marker. People in `stats.loose` are no longer included in `nodes`.
+
 ## 0.26.9
 
 ### Patch Changes
