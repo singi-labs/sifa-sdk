@@ -69,6 +69,20 @@ export const PROFILE_TEXT_LIMITS = {
   about: { graphemes: 5000, bytes: 50000 },
 } as const;
 
+/**
+ * Array caps for the read schemas (`schemas/*`, not `write/`). Lexicons
+ * constrain meaning, not amounts (singi-labs/sifa-workspace#833), so a reader
+ * accepts these counts and truncates for display. These are the #833 target
+ * caps; the sifa-lexicons change follows. Sifa's own, lower editor limits
+ * live in `write/`.
+ */
+export const LEXICON_ARRAY_CAPS = {
+  /** Links, members, skills, tools and every other open list. */
+  default: 500,
+  /** Publication authors: large research collaborations run into the hundreds. */
+  authors: 10_000,
+} as const;
+
 function profileText(limit: { readonly graphemes: number; readonly bytes: number }) {
   return lexiconString(limit.graphemes, limit.bytes);
 }

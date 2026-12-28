@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   datetimeSchema,
   languageTagSchema,
+  LEXICON_ARRAY_CAPS,
   maxGraphemes,
   profileAboutSchema,
   profileDisplayNameSchema,
@@ -26,6 +27,19 @@ export const ProfileSelfRecordSchema = z.object({
   headline: profileHeadlineSchema.optional(),
   about: profileAboutSchema.optional(),
   industry: z.string().refine(maxGraphemes(100)).max(1000).optional(),
+  /**
+   * Industry/domain pairs (`id.sifa.defs#industryDomain`). Open `knownValues`
+   * on both tokens. Replaces the singular `industry`.
+   */
+  industries: z
+    .array(
+      z.object({
+        industry: z.string(),
+        domain: z.string().optional(),
+      }),
+    )
+    .max(LEXICON_ARRAY_CAPS.default)
+    .optional(),
   givenName: profileNameSchema.optional(),
   familyName: profileNameSchema.optional(),
   honorificPrefix: profileHonorificSchema.optional(),
@@ -33,8 +47,8 @@ export const ProfileSelfRecordSchema = z.object({
   namePronunciation: profileNameSchema.optional(),
   location: z.unknown().optional(),
   openTo: z.array(z.string()).max(10).optional(),
-  preferredWorkplace: z.array(z.string()).max(3).optional(),
-  langs: z.array(languageTagSchema).max(3).optional(),
+  preferredWorkplace: z.array(z.string()).max(6).optional(),
+  langs: z.array(languageTagSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   labels: selfLabelsSchema.optional(),
   discoverable: z.boolean().optional(),
   /** Absent means true. When false, no app activity shows on the profile. */

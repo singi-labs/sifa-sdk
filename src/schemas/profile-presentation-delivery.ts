@@ -1,7 +1,12 @@
 import { z } from 'zod';
 
 import { PresentationLinkSchema } from './profile-presentation.js';
-import { datetimeSchema, externalRecordRefSchema, maxGraphemes } from './shared.js';
+import {
+  datetimeSchema,
+  externalRecordRefSchema,
+  LEXICON_ARRAY_CAPS,
+  maxGraphemes,
+} from './shared.js';
 
 /**
  * Structured address for a delivery occasion. Mirrors
@@ -41,13 +46,13 @@ export const ProfilePresentationDeliveryRecordSchema = z.object({
   address: communityAddressSchema.optional(),
   mode: z.string().optional(),
   status: z.string().optional(),
-  links: z.array(PresentationLinkSchema).max(20).optional(),
+  links: z.array(PresentationLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   // Optional reference to a community.lexicon.calendar.event for this occasion.
   eventRef: externalRecordRefSchema.optional(),
   // DIDs of co-speakers who presented alongside the author at this occasion.
   coSpeakers: z
     .array(z.string().regex(/^did:[a-z]+:[^\s]+$/, 'must be a DID'))
-    .max(20)
+    .max(LEXICON_ARRAY_CAPS.default)
     .optional(),
   createdAt: datetimeSchema,
 });

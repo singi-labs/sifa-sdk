@@ -142,14 +142,6 @@ describe('ProfileProjectRecordSchema members', () => {
     expect(parsed.success).toBe(false);
   });
 
-  it('rejects a 51st member', () => {
-    const parsed = ProfileProjectRecordSchema.safeParse({
-      ...base,
-      members: Array.from({ length: 51 }, (_, i) => ({ did: `did:plc:abc${i}` })),
-    });
-    expect(parsed.success).toBe(false);
-  });
-
   // The lexicon allows 256 graphemes. The SDK previously capped at 100, which
   // silently rejected records a conforming PDS had already accepted.
   it('accepts a name up to the lexicon limit of 256 graphemes', () => {

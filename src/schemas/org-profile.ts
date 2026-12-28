@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-import { datetimeSchema, maxGraphemes, selfLabelsSchema, uriSchema } from './shared.js';
+import {
+  datetimeSchema,
+  LEXICON_ARRAY_CAPS,
+  maxGraphemes,
+  selfLabelsSchema,
+  uriSchema,
+} from './shared.js';
 
 /**
  * Structured physical address for an organization. Mirrors
@@ -47,11 +53,11 @@ export const OrgProfileRecordSchema = z.object({
   /** Blob ref for the org logo (`image/png` | `image/jpeg`). Not deeply validated client-side. */
   logo: z.unknown().optional(),
   website: uriSchema.optional(),
-  entityRefs: z.array(uriSchema).max(20).optional(),
+  entityRefs: z.array(uriSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   /** Contact email. NOT rendered publicly; validated as email at the app layer. */
   contact: z.string().optional(),
   /** Physical addresses (headquarters, offices). */
-  addresses: z.array(orgAddressSchema).max(10).optional(),
+  addresses: z.array(orgAddressSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   /**
    * Self-selected headcount range (a declared bucket, never a calculated count).
    * Open enum (bare-string knownValues in the lexicon): `1-10`, `11-50`,
@@ -61,7 +67,7 @@ export const OrgProfileRecordSchema = z.object({
   companySize: z.string().optional(),
   companyType: z.string().optional(),
   /** Featured links or content surfaced on the org profile. */
-  links: z.array(orgLinkSchema).max(10).optional(),
+  links: z.array(orgLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   /**
    * Self-declared industry/domain pairs (same shape as the person profile's
    * `industries`). Registry-sourced classifications are layered separately.
@@ -73,12 +79,12 @@ export const OrgProfileRecordSchema = z.object({
         domain: z.string().max(100).optional(),
       }),
     )
-    .max(10)
+    .max(LEXICON_ARRAY_CAPS.default)
     .optional(),
   /** Self-declared founding date: a year (YYYY), month (YYYY-MM), or full date (YYYY-MM-DD). */
   founded: z.string().max(10).optional(),
   /** Self-declared alternative names / acronyms ("also known as"). */
-  aliases: z.array(orgAliasField).max(20).optional(),
+  aliases: z.array(orgAliasField).max(LEXICON_ARRAY_CAPS.default).optional(),
   /**
    * Whether the account holder's personal profile stays visible alongside this
    * org profile. For sole traders whose personal domain is also their trade

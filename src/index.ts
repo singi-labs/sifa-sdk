@@ -604,6 +604,7 @@ export {
   lexiconString,
   makeGraphFollowRecordSchema,
   maxBytes,
+  LEXICON_ARRAY_CAPS,
   maxGraphemes,
   PROFILE_TEXT_LIMITS,
   partialDateSchema,

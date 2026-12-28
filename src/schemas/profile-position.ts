@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   datetimeSchema,
   didSchema,
+  LEXICON_ARRAY_CAPS,
   maxGraphemes,
   partialDateSchema,
   selfLabelsSchema,
@@ -45,9 +46,9 @@ export const ProfilePositionRecordSchema = z
     endedAt: partialDateSchema.optional(),
     // id.sifa.defs#skillRef -- at-uri only, no cid. Skills are mutable records
     // in the same repo, so the ref resolves live rather than pinning a version.
-    skills: z.array(skillRefSchema).max(50).optional(),
+    skills: z.array(skillRefSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
     // id.sifa.defs#toolRef -- at-uri only, no cid; same shape as `tools` on project.
-    tools: z.array(toolRefSchema).max(50).optional(),
+    tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
     isPrimary: z.boolean().optional(),
     labels: selfLabelsSchema.optional(),
     createdAt: datetimeSchema,

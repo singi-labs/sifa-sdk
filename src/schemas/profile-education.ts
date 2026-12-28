@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   datetimeSchema,
   didSchema,
+  LEXICON_ARRAY_CAPS,
   maxGraphemes,
   partialDateSchema,
   selfLabelsSchema,
@@ -32,8 +33,8 @@ export const ProfileEducationRecordSchema = z.object({
   location: z.unknown().optional(),
   startedAt: partialDateSchema.optional(),
   endedAt: partialDateSchema.optional(),
-  skills: z.array(skillRefSchema).max(50).optional(),
-  tools: z.array(toolRefSchema).max(50).optional(),
+  skills: z.array(skillRefSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
+  tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   labels: selfLabelsSchema.optional(),
   isPrimary: z.boolean().optional(),
   createdAt: datetimeSchema,
