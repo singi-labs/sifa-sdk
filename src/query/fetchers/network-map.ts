@@ -19,7 +19,7 @@ export interface NetworkMapNode {
   /** Layout position, normalised to about -1000..1000. */
   x: number;
   y: number;
-  /** Broad group id; -1 means loosely connected (no links to other contacts). */
+  /** Broad group id. Loosely connected people are not in the map (see `stats.loose`). */
   group: number;
   /** Fine group id inside the broad group; -1 when none. */
   subgroup: number;
@@ -27,6 +27,11 @@ export interface NetworkMapNode {
   followsYou: boolean;
   /** Links to other contacts in the full graph (not only the backbone). */
   links: number;
+  /**
+   * Blob CID of the person's avatar, for the image proxy
+   * (`/api/blob/{did}/{cid}?v=avatar`). Absent when there is no avatar.
+   */
+  avatar?: string;
 }
 
 /**
@@ -60,7 +65,12 @@ export interface NetworkMapResponse {
   version: 2;
   generatedAt: string;
   expiresAt: string;
-  viewer: { did: string; handle: string; displayName: string };
+  viewer: { did: string; handle: string; displayName: string; avatar?: string };
+  /**
+   * Radius around (0, 0), in layout units, that the server keeps free of people
+   * so a marker for the viewer can sit there. Absent on older maps.
+   */
+  centreRadius?: number;
   nodes: NetworkMapNode[];
   edges: NetworkMapEdge[];
   groups: NetworkMapGroup[];
@@ -72,7 +82,7 @@ export interface NetworkMapResponse {
     /** Links kept in the backbone that is drawn and laid out. */
     backboneLinks: number;
     mutualLinks: number;
-    /** People with no links to other contacts. */
+    /** People you follow with no links to other contacts; left out of `nodes`. */
     loose: number;
   };
 }

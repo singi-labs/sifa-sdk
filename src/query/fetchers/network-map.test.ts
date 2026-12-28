@@ -28,7 +28,13 @@ const sampleResponse: NetworkMapResponse = {
   version: 2,
   generatedAt: '2026-05-20T00:00:00.000Z',
   expiresAt: '2026-05-27T00:00:00.000Z',
-  viewer: { did: 'did:plc:me', handle: 'me.test', displayName: 'Me' },
+  viewer: {
+    did: 'did:plc:me',
+    handle: 'me.test',
+    displayName: 'Me',
+    avatar: 'bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy',
+  },
+  centreRadius: 70,
   nodes: [
     {
       did: 'did:plc:a',
