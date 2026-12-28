@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.3
+
+### Patch Changes
+
+- d12adf6: Add the Tools & gear section id, tool types and schemas, fetchers and hooks (my tools, search, create, link, suggestions, decline); hiding accepts item type `tool`.
+
 ## 0.26.2
 
 ### Patch Changes
