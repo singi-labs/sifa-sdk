@@ -167,6 +167,17 @@ export const sifaQueryKeys = {
     list: () => ['sifa', 'profile-emails', 'list'] as const,
   },
 
+  // Session-scoped like the other owner-only namespaces: the AppView reads the
+  // member from the session cookie.
+  tools: {
+    all: () => ['sifa', 'tools'] as const,
+    mine: () => ['sifa', 'tools', 'mine'] as const,
+    search: (query: string) => ['sifa', 'tools', 'search', query] as const,
+    resolveUrl: (url: string) => ['sifa', 'tools', 'resolve-url', url] as const,
+    suggestions: (collection: string, rkey: string) =>
+      ['sifa', 'tools', 'suggestions', collection, rkey] as const,
+  },
+
   verification: {
     all: () => ['sifa', 'verification'] as const,
     /** The append-only verification log of one position. */

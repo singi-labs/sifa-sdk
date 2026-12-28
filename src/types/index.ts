@@ -1,4 +1,5 @@
 import type { AgentRef } from '../schemas/shared.js';
+import type { ProfileTool, ProfileToolRef } from '../schemas/tools.js';
 import type { AccountVerification } from '../taxonomy/verification-providers.js';
 
 export interface LocationValue {
@@ -18,6 +19,8 @@ export interface SkillRef {
 
 export interface ProfilePosition {
   rkey: string;
+  /** Linked uses.at tools visible to this viewer; absent while the feature is off. */
+  tools?: ProfileToolRef[];
   /**
    * Optional: omitted for self-employed / freelance / independent positions.
    * The lexicon and the record schema already make company optional.
@@ -183,6 +186,8 @@ export type PositionViewerConfirmation = 'available' | 'confirmed';
 
 export interface ProfileEducation {
   rkey: string;
+  /** Linked uses.at tools visible to this viewer; absent while the feature is off. */
+  tools?: ProfileToolRef[];
   institution: string;
   /**
    * Portable org entity identifier (Wikidata/ROR/LEI URI) written when the user
@@ -220,6 +225,8 @@ export interface ProfileEducation {
 
 export interface ProfileSkill {
   rkey: string;
+  /** Linked uses.at tools visible to this viewer; absent while the feature is off. */
+  tools?: ProfileToolRef[];
   name: string;
   /**
    * CID of the skill record, needed as a strongRef when endorsing it. Often
@@ -350,6 +357,8 @@ export interface ProjectEventView {
 
 export interface ProfileProject {
   rkey: string;
+  /** Linked uses.at tools visible to this viewer; absent while the feature is off. */
+  tools?: ProfileToolRef[];
   name: string;
   /** The user's own role on the project (#596), e.g. Maintainer. */
   role?: string;
@@ -603,6 +612,8 @@ export interface ProfileInvestment {
 
 export interface ProfileInvolvement {
   rkey: string;
+  /** Linked uses.at tools visible to this viewer; absent while the feature is off. */
+  tools?: ProfileToolRef[];
   /** Involvement-kind token; drives the display heading. Legacy rows map to charity. */
   kind: string;
   upstream?: string;
@@ -1167,6 +1178,10 @@ export interface Profile {
   skills: ProfileSkill[];
   certifications?: ProfileCertification[];
   projects?: ProfileProject[];
+  /** The "Tools & gear" section; absent while the feature is off. */
+  tools?: ProfileTool[];
+  /** The member's uses.at page, present when at least one tool shows. */
+  toolsStackUrl?: string;
   publications?: ProfilePublication[];
   /**
    * Co-authors on imported publications that resolve to a Sifa account.

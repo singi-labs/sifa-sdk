@@ -16,6 +16,24 @@ describe('sifaQueryKeys', () => {
     ]);
   });
 
+  it('exposes tools keys under tools.*', () => {
+    expect(sifaQueryKeys.tools.mine()).toEqual(['sifa', 'tools', 'mine']);
+    expect(sifaQueryKeys.tools.search('fig')).toEqual(['sifa', 'tools', 'search', 'fig']);
+    expect(sifaQueryKeys.tools.resolveUrl('https://a.b')).toEqual([
+      'sifa',
+      'tools',
+      'resolve-url',
+      'https://a.b',
+    ]);
+    expect(sifaQueryKeys.tools.suggestions('id.sifa.profile.project', 'p1')).toEqual([
+      'sifa',
+      'tools',
+      'suggestions',
+      'id.sifa.profile.project',
+      'p1',
+    ]);
+  });
+
   it('produces stable references for equal inputs (same shape)', () => {
     const a = sifaQueryKeys.profile.byHandle('alice');
     const b = sifaQueryKeys.profile.byHandle('alice');

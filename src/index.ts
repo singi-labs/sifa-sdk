@@ -669,6 +669,21 @@ export {
   GERM_SHOW_BUTTON_TO_VALUES,
   type GermDeclarationRecord,
   type GermShowButtonTo,
+  type MyTool,
+  type MyToolsResponse,
+  type ProfileTool,
+  type ProfileToolRef,
+  type ToolLinkCollection,
+  type ToolLinkTarget,
+  type ToolLinkedTo,
+  type ToolResolveUrlResponse,
+  type ToolSearchResponse,
+  type ToolSearchResult,
+  type ToolStatus,
+  type ToolSuggestion,
+  type ToolSuggestionCollection,
+  type ToolSuggestionsResponse,
+  type ToolsSessionState,
 } from './schemas/index.js';
 
 export { ROADMAP_ISSUES_REPO, roadmapIssueUrl } from './roadmap/index.js';

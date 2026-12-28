@@ -54,6 +54,7 @@ export const ALL_SECTIONS = [
     group: 'experience' as const,
   },
   { id: 'skills', labelKey: 'skills', ns: 'sections' as const, group: 'experience' as const },
+  { id: 'tools', labelKey: 'tools', ns: 'sections' as const, group: 'experience' as const },
   {
     id: 'credentials',
     labelKey: 'credentials',
@@ -109,6 +110,8 @@ export function isSectionPopulated(profile: Profile, id: string): boolean {
       return Boolean(profile.skills?.length);
     case 'projects':
       return hasVisible(profile.projects);
+    case 'tools':
+      return hasVisible(profile.tools);
     case 'credentials':
       return hasVisible(profile.certifications);
     case 'publications':
@@ -169,6 +172,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   about: 'About',
   career: 'Career',
   skills: 'Skills',
+  tools: 'Tools & gear',
   projects: 'Projects',
   presentations: 'Talks & sessions',
   publications: 'Publications',

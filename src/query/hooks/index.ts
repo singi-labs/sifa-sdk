@@ -50,6 +50,19 @@ export {
   type UpdateSkillSubCategoriesVariables,
 } from './use-skill-mutations.js';
 export {
+  useCreateTool,
+  useDeclineTools,
+  useDismissToolSuggestion,
+  useLinkTool,
+  useMyTools,
+  useResolveToolUrl,
+  useToolSearch,
+  useToolSuggestions,
+  useUnlinkTool,
+  type ToolLinkVariables,
+  type UseToolSearchOptions,
+} from './use-tools.js';
+export {
   useCreateRecord,
   useDeleteRecord,
   useUpdateRecord,
