@@ -440,3 +440,151 @@ describe('buildProjectJsonLd', () => {
     expect(serialized).not.toContain('no.example');
   });
 });
+
+// singi-labs/sifa-workspace#832: media on records becomes schema:associatedMedia,
+// the term mapping the lexicon declares.
+describe('associatedMedia from record media', () => {
+  const author = { did: 'did:plc:author', handle: 'author.test', displayName: 'Author' };
+  const image = {
+    $type: 'id.sifa.getProfileView#mediaImageView' as const,
+    thumbUrl: 'https://sifa.id/api/blob/did%3Aplc%3Aauthor/bafkimg?v=thumb',
+    largeUrl: 'https://sifa.id/api/blob/did%3Aplc%3Aauthor/bafkimg?v=large',
+    alt: 'Timber pavilion at dusk',
+    caption: 'Main hall, 2026',
+    aspectRatio: { width: 3, height: 2 },
+    mimeType: 'image/jpeg',
+    size: 418_000,
+  };
+  const video = {
+    $type: 'id.sifa.getProfileView#mediaVideoView' as const,
+    url: 'https://sifa.id/api/blob/did%3Aplc%3Aauthor/bafkvid?v=video',
+    alt: 'Walkthrough',
+    mimeType: 'video/mp4',
+    size: 48_000_000,
+    playable: true,
+  };
+  const slides = {
+    $type: 'id.sifa.getProfileView#mediaDocumentView' as const,
+    url: 'https://sifa.id/api/blob/did%3Aplc%3Aauthor/bafkdoc?v=document',
+    alt: 'Slides, 24 pages',
+    caption: 'Slides',
+    mimeType: 'application/pdf',
+    size: 2_100_000,
+  };
+
+  it('emits ImageObject and VideoObject nodes for project media, in record order', () => {
+    const ld = buildProjectJsonLd({ rkey: 'p1', name: 'Pavilion', media: [image, video] }, author, {
+      baseUrl: 'https://sifa.id',
+    }) as Record<string, unknown>;
+    expect(ld.associatedMedia).toEqual([
+      {
+        '@type': 'ImageObject',
+        contentUrl: image.largeUrl,
+        thumbnailUrl: image.thumbUrl,
+        description: 'Timber pavilion at dusk',
+        caption: 'Main hall, 2026',
+        encodingFormat: 'image/jpeg',
+      },
+      {
+        '@type': 'VideoObject',
+        contentUrl: video.url,
+        description: 'Walkthrough',
+        encodingFormat: 'video/mp4',
+      },
+    ]);
+  });
+
+  it('emits a DigitalDocument for talk slides and keeps coverImage as image', () => {
+    const ld = buildPresentationJsonLd(
+      {
+        rkey: 't1',
+        title: 'Building with timber',
+        coverImageUrl: 'https://cdn.example/c.jpg',
+        media: [slides],
+      },
+      author,
+      { baseUrl: 'https://sifa.id' },
+    ) as Record<string, unknown>;
+    expect(ld.image).toBe('https://cdn.example/c.jpg');
+    expect(ld.associatedMedia).toEqual([
+      {
+        '@type': 'DigitalDocument',
+        url: slides.url,
+        name: 'Slides',
+        description: 'Slides, 24 pages',
+        encodingFormat: 'application/pdf',
+      },
+    ]);
+  });
+
+  it('promotes an uploaded recording to recordedIn when no recording link exists, once', () => {
+    const ld = buildPresentationJsonLd(
+      {
+        rkey: 't1',
+        title: 'Building with timber',
+        deliveries: [{ rkey: 'd1', eventName: 'Conf', media: [video, image] }],
+      },
+      author,
+      { baseUrl: 'https://sifa.id' },
+    ) as Record<string, unknown>;
+    const event = (ld.subjectOf as Record<string, unknown>[])[0];
+    expect(event?.recordedIn).toEqual({ '@type': 'VideoObject', url: video.url });
+    expect(event?.associatedMedia).toEqual([
+      expect.objectContaining({ '@type': 'ImageObject', contentUrl: image.largeUrl }),
+    ]);
+  });
+
+  it('keeps a linked recording ahead of the uploaded one, which stays in associatedMedia', () => {
+    const ld = buildPresentationJsonLd(
+      {
+        rkey: 't1',
+        title: 'Building with timber',
+        deliveries: [
+          {
+            rkey: 'd1',
+            eventName: 'Conf',
+            links: [{ uri: 'https://video.example/talk', type: 'id.sifa.defs#linkRecording' }],
+            media: [video],
+          },
+        ],
+      },
+      author,
+      { baseUrl: 'https://sifa.id' },
+    ) as Record<string, unknown>;
+    const event = (ld.subjectOf as Record<string, unknown>[])[0];
+    expect(event?.recordedIn).toEqual({
+      '@type': 'VideoObject',
+      url: 'https://video.example/talk',
+    });
+    expect(event?.associatedMedia).toEqual([
+      expect.objectContaining({ '@type': 'VideoObject', contentUrl: video.url }),
+    ]);
+  });
+
+  it('leaves out a video the AppView does not stream and uses the featured image as the talk image', () => {
+    const ld = buildPresentationJsonLd(
+      { rkey: 't1', title: 'Building with timber', media: [{ ...video, playable: false }, image] },
+      author,
+      { baseUrl: 'https://sifa.id' },
+    ) as Record<string, unknown>;
+    expect(ld.image).toBe(image.largeUrl);
+    expect(ld.associatedMedia).toEqual([
+      expect.objectContaining({ '@type': 'ImageObject', contentUrl: image.largeUrl }),
+    ]);
+  });
+
+  it('names a document only from its caption, never from the alt text', () => {
+    const { caption: _c, ...noCaption } = slides;
+    const ld = buildProjectJsonLd({ rkey: 'p1', name: 'Pavilion', media: [noCaption] }, author, {
+      baseUrl: 'https://sifa.id',
+    }) as Record<string, unknown>;
+    expect((ld.associatedMedia as Record<string, unknown>[])[0]).not.toHaveProperty('name');
+  });
+
+  it('omits associatedMedia when a record has no media', () => {
+    const ld = buildProjectJsonLd({ rkey: 'p1', name: 'Pavilion' }, author, {
+      baseUrl: 'https://sifa.id',
+    }) as Record<string, unknown>;
+    expect(ld).not.toHaveProperty('associatedMedia');
+  });
+});
