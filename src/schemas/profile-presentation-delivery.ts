@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { mediaArraySchema } from './media.js';
 import { PresentationLinkSchema } from './profile-presentation.js';
 import {
   datetimeSchema,
@@ -49,6 +50,9 @@ export const ProfilePresentationDeliveryRecordSchema = z.object({
   links: z.array(PresentationLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   // Optional reference to a community.lexicon.calendar.event for this occasion.
   eventRef: externalRecordRefSchema.optional(),
+  // Media from this occasion, typically the recording as a video plus photos.
+  // Slides for the content belong on the presentation. Open union, no cap.
+  media: mediaArraySchema.optional(),
   // DIDs of co-speakers who presented alongside the author at this occasion.
   coSpeakers: z
     .array(z.string().regex(/^did:[a-z]+:[^\s]+$/, 'must be a DID'))

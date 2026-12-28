@@ -1,5 +1,29 @@
 export { BlobRefSchema, type BlobRef } from './blob-ref.js';
 export {
+  AspectRatioSchema,
+  MEDIA_DOCUMENT_TYPE,
+  MEDIA_IMAGE_TYPE,
+  MEDIA_ITEM_TYPES,
+  MEDIA_VIDEO_TYPE,
+  MediaDocumentSchema,
+  MediaImageSchema,
+  MediaItemSchema,
+  MediaVideoSchema,
+  UnknownMediaItemSchema,
+  featuredMediaImage,
+  isMediaDocument,
+  isMediaImage,
+  isMediaVideo,
+  mediaArraySchema,
+  type AspectRatio,
+  type MediaDocument,
+  type MediaImage,
+  type MediaItem,
+  type MediaItemType,
+  type MediaVideo,
+  type UnknownMediaItem,
+} from './media.js';
+export {
   EndorsementConfirmationRecordSchema,
   type EndorsementConfirmationRecord,
 } from './endorsement-confirmation.js';

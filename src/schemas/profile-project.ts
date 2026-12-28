@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { mediaArraySchema } from './media.js';
+import { ArtifactLinkSchema } from './artifact-link.js';
 import {
   datetimeSchema,
   didSchema,
@@ -37,6 +39,18 @@ export const ProfileProjectRecordSchema = z.object({
   role: z.string().refine(maxGraphemes(256)).max(2560).optional(),
   description: z.string().refine(maxGraphemes(5000)).max(50000).optional(),
   url: uriSchema.optional(),
+  /**
+   * Public artifacts hosted outside the repository: a repository, a demo, an
+   * article, or media on another site (kind `image`, `video` or `document`).
+   * Media stored as blobs goes in `media`. No cap (sifa-workspace#833).
+   */
+  links: z.array(ArtifactLinkSchema).optional(),
+  /**
+   * Images, videos and documents stored as blobs in the owner's repository, in
+   * display order; the first image is the featured image. Items with an
+   * unknown `$type` pass through (open union). No cap (sifa-workspace#833).
+   */
+  media: mediaArraySchema.optional(),
   members: z.array(projectMemberRefSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   /**
    * The canonical `id.sifa.project.self` this personal entry corresponds to.

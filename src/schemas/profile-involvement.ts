@@ -16,20 +16,11 @@ import { projectMemberRefSchema } from './profile-project.js';
 /** Collection NSID for involvement records. Pass to the generic record helpers. */
 export const PROFILE_INVOLVEMENT_NSID = 'id.sifa.profile.involvement';
 
-/**
- * A public artifact proving a piece of work. Mirrors `id.sifa.defs#artifactLink`.
- * `kind` is an open enum (bare-string knownValues), so any string is accepted.
- * `.passthrough()` keeps unknown fields a newer client or co-writer may emit.
- */
-export const ArtifactLinkSchema = z
-  .object({
-    url: uriSchema,
-    kind: z.string().optional(),
-    label: z.string().refine(maxGraphemes(200)).max(2000).optional(),
-  })
-  .passthrough();
+// ArtifactLinkSchema moved to artifact-link.ts (shared with project records);
+// re-exported here so existing imports keep working.
+import { ArtifactLinkSchema, type ArtifactLink } from './artifact-link.js';
 
-export type ArtifactLink = z.infer<typeof ArtifactLinkSchema>;
+export { ArtifactLinkSchema, type ArtifactLink };
 
 /**
  * Zod schema for `id.sifa.profile.involvement` records.
