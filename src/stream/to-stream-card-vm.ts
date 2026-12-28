@@ -720,6 +720,17 @@ function applyMembership(vm: StreamCardVM, record: Record<string, unknown>): Str
   return vm;
 }
 
+/**
+ * uses.at item: the name only. The record also carries reason, downside,
+ * images, details and a product URL; none of them belong in the feed, so this
+ * never falls through to the generic reader (which would lift images and url).
+ */
+function applyUsesItem(vm: StreamCardVM, record: Record<string, unknown>): StreamCardVM {
+  const name = typeof record.name === 'string' ? record.name.trim() : '';
+  vm.body = name ? { kind: 'text', text: name } : { kind: 'generic' };
+  return vm;
+}
+
 function applyLocation(vm: StreamCardVM, record: Record<string, unknown>): StreamCardVM {
   const body: Extract<StreamCardBody, { kind: 'location' }> = { kind: 'location' };
   const venueName = asNonEmptyString(record.venueName);
@@ -1271,6 +1282,8 @@ export function toStreamCardVM(
       return record ? applyBirdSighting(vm, item, record) : withGeneric(vm);
     case 'at.isnot.review':
       return record ? applyIsnotReview(vm, record) : withGeneric(vm);
+    case 'is.using.item':
+      return record ? applyUsesItem(vm, record) : withGeneric(vm);
   }
 
   // social.popfeed.feed.{post,note,review} — registered by prefix in sifa-web.

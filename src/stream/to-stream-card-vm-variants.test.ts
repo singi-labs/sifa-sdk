@@ -731,3 +731,43 @@ describe('toStreamCardVM — is/not review', () => {
     expectValid(vm);
   });
 });
+
+describe('toStreamCardVM — uses.at item', () => {
+  it('shows only the item name, never reason, downside, images or details', () => {
+    const vm = toStreamCardVM(
+      item('is.using.item', {
+        name: 'Zen Browser',
+        usedAs: 'Daily browser',
+        reason: 'PRIVATE-REASON',
+        downside: 'PRIVATE-DOWNSIDE',
+        url: 'https://zen-browser.app',
+        images: [
+          {
+            image: {
+              $type: 'blob',
+              ref: { $link: 'bafkreitest' },
+              mimeType: 'image/jpeg',
+              size: 10,
+            },
+            alt: 'x',
+          },
+        ],
+        details: [{ $type: 'is.using.defs#x' }],
+        status: 'is.using.defs#statusUsing',
+        createdAt: '2026-12-01T10:00:00.000Z',
+      }),
+    );
+    expect(vm.body).toEqual({ kind: 'text', text: 'Zen Browser' });
+    expect(vm.media).toBeUndefined();
+    expect(vm.externalLink).toBeUndefined();
+    expect(JSON.stringify(vm)).not.toContain('PRIVATE');
+    expectValid(vm);
+  });
+
+  it('falls back to generic without a usable name', () => {
+    const vm = toStreamCardVM(item('is.using.item', { name: '   ', reason: 'PRIVATE-REASON' }));
+    expect(vm.body).toEqual({ kind: 'generic' });
+    expect(JSON.stringify(vm)).not.toContain('PRIVATE');
+    expectValid(vm);
+  });
+});

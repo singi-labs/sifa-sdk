@@ -57,6 +57,7 @@ describe('APP_CATEGORY_MAP', () => {
     expect(categoryForApp('asq')).toBe('Q&A');
     expect(categoryForApp('plyr')).toBe('Music');
     expect(categoryForApp('pixl')).toBe('Photos');
+    expect(categoryForApp('uses-at')).toBe('Lists');
     expect(categoryForApp('spark')).toBe('Posts');
     expect(categoryForApp('nooki')).toBe('Social');
     expect(categoryForApp('atmobb')).toBe('Social');

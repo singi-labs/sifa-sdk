@@ -26,6 +26,7 @@ describe('getAppIdForCollection', () => {
     expect(getAppIdForCollection('buzz.bookhive.book')).toBe('bookhive');
     expect(getAppIdForCollection('social.grain.gallery')).toBe('grain');
     expect(getAppIdForCollection('pics.pixl.image')).toBe('pixl');
+    expect(getAppIdForCollection('is.using.item')).toBe('uses-at');
     expect(getAppIdForCollection('app.lexidraw.scene')).toBe('lexidraw');
     expect(getAppIdForCollection('fm.leadsheet.sheet')).toBe('leadsheet');
     expect(getAppIdForCollection('at.brickster.creation')).toBe('brickster');
@@ -1378,6 +1379,22 @@ describe('resolveCardUrl', () => {
     it('getAppIdForCollection maps social.crate.* to crate', () => {
       expect(getAppIdForCollection('social.crate.content')).toBe('crate');
       expect(getAppIdForCollection('social.crate.note')).toBe('crate');
+    });
+  });
+
+  describe('uses-at', () => {
+    it('item: links to the author uses.at page, never the owner-only editor route', () => {
+      expect(
+        resolveCardUrl({
+          ...baseItem,
+          uri: 'at://did:plc:willow/is.using.item/3msm5lkt4vg2u',
+          rkey: '3msm5lkt4vg2u',
+          authorDid: 'did:plc:willow',
+          authorHandle: 'willow.test',
+          collection: 'is.using.item',
+          record: { name: 'Zen Browser', status: 'using', createdAt: '2026-08-08T22:46:07.964Z' },
+        }),
+      ).toBe('https://uses.at/p/willow.test');
     });
   });
 

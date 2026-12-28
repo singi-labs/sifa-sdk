@@ -327,6 +327,16 @@
       "app": "atcommons",
       "notes": "Joining a national AT Protocol community commons, classified like community.opensocial.membership (creation)."
     },
+    "is.using.item": {
+      "tier": "creation",
+      "app": "uses-at",
+      "notes": "A tool or gear item the owner announced on uses.at. Only the name is shown."
+    },
+    "is.using.profile": {
+      "tier": "filtered",
+      "app": "uses-at",
+      "notes": "Profile metadata record. Sifa ignores it (decision 111)."
+    },
     "events.smokesignal.profile": {
       "tier": "filtered",
       "app": "smokesignal",
