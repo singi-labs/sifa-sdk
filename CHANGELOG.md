@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.8
+
+### Patch Changes
+
+- ed5b0bc: Stream view-model: `context` (the container a record was filed in, resolved by sifa-api as `ActivityItem.contextTitle` / `contextUrl`) and a `postedFeedback` verb for `app.userinput.discussion`, so a feedback line can name the app it is about.
+
 ## 0.26.7
 
 ### Patch Changes
