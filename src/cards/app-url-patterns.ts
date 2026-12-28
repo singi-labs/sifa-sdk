@@ -43,6 +43,7 @@ export const APP_URL_PATTERNS: Readonly<Record<string, AppUrlPatterns>> = Object
   // author's public page instead.
   'uses-at': {
     profileUrlPattern: 'https://uses.at/p/{handle}',
+    itemLinks: false,
   },
   whitewind: {
     urlPattern: 'https://whtwnd.com/{handle}/{rkey}',

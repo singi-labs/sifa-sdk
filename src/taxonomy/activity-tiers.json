@@ -335,7 +335,7 @@
     "is.using.profile": {
       "tier": "filtered",
       "app": "uses-at",
-      "notes": "Profile metadata record. Sifa ignores it (decision 111)."
+      "notes": "Profile metadata record. Never shown as activity."
     },
     "events.smokesignal.profile": {
       "tier": "filtered",

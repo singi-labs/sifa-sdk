@@ -55,6 +55,7 @@ describe('appLinksItems', () => {
     expect(appLinksItems('passports')).toBe(false);
     expect(appLinksItems('collectivesocial')).toBe(false);
     expect(appLinksItems('pixl')).toBe(false);
+    expect(appLinksItems('uses-at')).toBe(false);
   });
 
   it('is true for apps that link items another way (record URL, own transform)', () => {
