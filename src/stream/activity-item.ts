@@ -145,6 +145,14 @@ export interface ActivityItem {
    */
   subjectDisplayName?: string;
   /**
+   * Name of the container the record was filed in, set by sifa-api: the
+   * userinput space (the app being given feedback on) behind a feedback
+   * discussion or reply. Lets the line read "... in {contextTitle}".
+   */
+  contextTitle?: string;
+  /** Canonical http(s) URL of that container, set by sifa-api with {@link contextTitle}. */
+  contextUrl?: string;
+  /**
    * Hypercert claim enrichment, set by sifa-api. Absent for non-hypercert
    * items, for claims with neither contributors nor attachments, and for
    * responses predating the field.

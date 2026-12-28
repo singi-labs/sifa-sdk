@@ -37,6 +37,9 @@ export const STREAM_VERBS = [
   // pixel-art sprite.
   'received',
   'styledCharacter',
+  // userinput.app: a feedback discussion filed in an app's space. Its own verb
+  // so the line says what it is ("Posted feedback") instead of a bare "Shared".
+  'postedFeedback',
 ] as const;
 
 export type StreamVerb = (typeof STREAM_VERBS)[number];

@@ -4,6 +4,7 @@ import type {
   StreamAddress,
   StreamAuthor,
   StreamCardBody,
+  StreamCardContext,
   StreamCardSubject,
   StreamCardVM,
   StreamExternalLink,
@@ -272,6 +273,12 @@ const certifiedDetailsSchema = z.object({
   role: z.string().optional(),
 });
 
+/** Zod schema for a {@link StreamCardContext}. */
+export const streamCardContextSchema: z.ZodType<StreamCardContext> = z.object({
+  title: z.string(),
+  url: z.string().optional(),
+});
+
 /** Zod schema for a {@link StreamCardVM}. Recursive through `subject.post`. */
 export const streamCardVMSchema: z.ZodType<StreamCardVM> = z.lazy(() =>
   z.object({
@@ -290,6 +297,7 @@ export const streamCardVMSchema: z.ZodType<StreamCardVM> = z.lazy(() =>
     externalLink: streamExternalLinkSchema.optional(),
     theme: streamThemeSchema.optional(),
     subject: z.lazy(() => streamCardSubjectSchema).optional(),
+    context: streamCardContextSchema.optional(),
     hypercertDetails: hypercertDetailsSchema.optional(),
     certifiedDetails: certifiedDetailsSchema.optional(),
   }),
