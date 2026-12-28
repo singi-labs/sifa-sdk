@@ -46,6 +46,13 @@ export interface NetworkMapGroup {
   y: number;
   /** Up to three node indices with the most links inside the group. */
   members: number[];
+  /**
+   * Words typical of this group compared with the viewer's other groups
+   * (subgroups: compared with the rest of their broad group), from public bios
+   * and Sifa profile data. Up to 5 for broad groups, 3 for subgroups. Absent on
+   * maps generated before keywords existed.
+   */
+  keywords?: string[];
 }
 
 /** Cached network map, format version 2. */
