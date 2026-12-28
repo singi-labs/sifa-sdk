@@ -39,6 +39,12 @@ export const APP_URL_PATTERNS: Readonly<Record<string, AppUrlPatterns>> = Object
     urlPattern: 'https://atmo.rsvp/p/{did}/e/{rkey}',
     profileUrlPattern: 'https://atmo.rsvp/p/{did}',
   },
+  // uses.at: /items/<rkey> is the owner-only editor, so items link to the
+  // author's public page instead.
+  'uses-at': {
+    profileUrlPattern: 'https://uses.at/p/{handle}',
+    itemLinks: false,
+  },
   whitewind: {
     urlPattern: 'https://whtwnd.com/{handle}/{rkey}',
     profileUrlPattern: 'https://whtwnd.com/{handle}',
@@ -368,6 +374,7 @@ export const COLLECTION_TO_APP: ReadonlyArray<readonly [prefix: string, appId: s
   ['app.bsky.', 'bluesky'],
   ['sh.tangled.', 'tangled'],
   ['org.tangled.', 'tangled'],
+  ['is.using.', 'uses-at'],
   ['events.smokesignal.', 'smokesignal'],
   ['community.lexicon.calendar.', 'smokesignal'],
   ['community.lexicon.bookmarks.', 'kipclip'],

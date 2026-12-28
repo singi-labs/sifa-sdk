@@ -24,6 +24,8 @@ export const APP_CATEGORY_MAP = {
   // because the common case is a long-form blog entry with a title.
   rss: 'Articles',
   smokesignal: 'Events',
+  // is.using.item — tools and gear shared on uses.at (a public list per person).
+  'uses-at': 'Lists',
   flashes: 'Photos',
   grain: 'Photos',
   pixl: 'Photos', // pics.pixl.image — photo posts on pixl.pics

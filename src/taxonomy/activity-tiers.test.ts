@@ -55,6 +55,9 @@ describe('getActivityTier', () => {
     expect(getActivityTier('app.bsky.feed.post')).toBe('creation');
     // Pixl photos are creation-tier (scanned by the pixl app, must not be filtered).
     expect(getActivityTier('pics.pixl.image')).toBe('creation');
+    // uses.at items are announced tools; the profile record is never activity.
+    expect(getActivityTier('is.using.item')).toBe('creation');
+    expect(getActivityTier('is.using.profile')).toBe('filtered');
     // Tangled repos in the org.tangled namespace (repo has its own DID).
     expect(getActivityTier('org.tangled.repo.declaration')).toBe('creation');
     // Dropanchor check-ins are authored location entries.
