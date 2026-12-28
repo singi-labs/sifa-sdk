@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.1
+
+### Patch Changes
+
+- a29838b: Add uses.at to the app category map, activity tiers, URL patterns and the stream view-model (item name only).
+
 ## 0.26.0
 
 ### Minor Changes
