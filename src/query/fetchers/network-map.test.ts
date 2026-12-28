@@ -54,7 +54,17 @@ const sampleResponse: NetworkMapResponse = {
     },
   ],
   edges: [[0, 1, 1]],
-  groups: [{ id: 0, parent: null, size: 2, x: -11.25, y: 13.875, members: [0, 1] }],
+  groups: [
+    {
+      id: 0,
+      parent: null,
+      size: 2,
+      x: -11.25,
+      y: 13.875,
+      members: [0, 1],
+      keywords: ['css', 'a11y'],
+    },
+  ],
   stats: { people: 2, links: 1, backboneLinks: 1, mutualLinks: 1, loose: 0 },
 };
 
