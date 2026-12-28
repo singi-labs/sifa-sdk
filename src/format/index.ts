@@ -28,7 +28,13 @@ export {
 } from './sort-by-date.js';
 export { normalizeDoi } from './doi.js';
 export { openAlexWorkUrl } from './openalex.js';
-export { blobProxyUrl, type BlobProxyVariant } from './blob-proxy-url.js';
+export {
+  BLOB_PROXY_VARIANT_KINDS,
+  BLOB_PROXY_VARIANTS,
+  blobProxyUrl,
+  type BlobProxyVariant,
+  type BlobProxyVariantKind,
+} from './blob-proxy-url.js';
 export {
   formatRelationship,
   parseEndorsementComment,

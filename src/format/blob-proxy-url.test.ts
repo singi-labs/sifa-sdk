@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { blobProxyUrl } from './blob-proxy-url.js';
+import { BLOB_PROXY_VARIANT_KINDS, BLOB_PROXY_VARIANTS, blobProxyUrl } from './blob-proxy-url.js';
 
 describe('blobProxyUrl', () => {
   it('builds the sifa-api blob proxy URL with an encoded DID and CID', () => {
@@ -13,5 +13,20 @@ describe('blobProxyUrl', () => {
     expect(blobProxyUrl('https://sifa.test//', 'did:plc:abc', 'bafkicon', 'avatar')).toBe(
       'https://sifa.test/api/blob/did%3Aplc%3Aabc/bafkicon?v=avatar',
     );
+  });
+});
+
+describe('blob proxy variants (sifa-workspace#832)', () => {
+  it.each(BLOB_PROXY_VARIANTS)('builds a ?v=%s URL', (variant) => {
+    expect(blobProxyUrl('https://sifa.id', 'did:plc:abc', 'bafkreicid', variant)).toBe(
+      `https://sifa.id/api/blob/did%3Aplc%3Aabc/bafkreicid?v=${variant}`,
+    );
+  });
+
+  it('assigns every variant a kind, with media variants beside the image renditions', () => {
+    expect(Object.keys(BLOB_PROXY_VARIANT_KINDS).sort()).toEqual([...BLOB_PROXY_VARIANTS].sort());
+    expect(BLOB_PROXY_VARIANT_KINDS.large).toBe('image');
+    expect(BLOB_PROXY_VARIANT_KINDS.video).toBe('video');
+    expect(BLOB_PROXY_VARIANT_KINDS.document).toBe('document');
   });
 });
