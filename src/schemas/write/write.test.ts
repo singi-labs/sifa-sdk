@@ -769,23 +769,27 @@ describe('OrgProfileWriteSchema', () => {
     ).toBe(true);
   });
 
-  it('caps addresses and links at 10', () => {
+  it('caps addresses and links at the lexicon cap, not the editor limit (#833)', () => {
+    const links = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ name: `L${i}`, url: `https://acme.com/${i}` }));
     expect(
       OrgProfileWriteSchema.safeParse({
         name: 'Acme',
-        addresses: Array.from({ length: 11 }, () => ({ country: 'US' })),
+        addresses: Array.from({ length: 500 }, () => ({ country: 'US' })),
+        links: links(500),
+        createdAt: '2024-01-01',
+      }).success,
+    ).toBe(true);
+    expect(
+      OrgProfileWriteSchema.safeParse({
+        name: 'Acme',
+        addresses: Array.from({ length: 501 }, () => ({ country: 'US' })),
         createdAt: '2024-01-01',
       }).success,
     ).toBe(false);
     expect(
-      OrgProfileWriteSchema.safeParse({
-        name: 'Acme',
-        links: Array.from({ length: 11 }, (_, i) => ({
-          name: `L${i}`,
-          url: `https://acme.com/${i}`,
-        })),
-        createdAt: '2024-01-01',
-      }).success,
+      OrgProfileWriteSchema.safeParse({ name: 'Acme', links: links(501), createdAt: '2024-01-01' })
+        .success,
     ).toBe(false);
   });
 
@@ -875,18 +879,25 @@ describe('OrgProfileWriteSchema', () => {
       ).toBe(true);
     });
 
-    it('requires the industry token and caps the arrays', () => {
+    it('requires the industry token and caps the arrays at the lexicon cap', () => {
       expect(OrgProfileWriteSchema.safeParse({ ...base, industries: [{}] }).success).toBe(false);
       expect(
         OrgProfileWriteSchema.safeParse({
           ...base,
-          industries: Array.from({ length: 11 }, () => ({ industry: 'x' })),
+          industries: Array.from({ length: 500 }, () => ({ industry: 'x' })),
+          aliases: Array.from({ length: 500 }, (_, i) => `A${i}`),
+        }).success,
+      ).toBe(true);
+      expect(
+        OrgProfileWriteSchema.safeParse({
+          ...base,
+          industries: Array.from({ length: 501 }, () => ({ industry: 'x' })),
         }).success,
       ).toBe(false);
       expect(
         OrgProfileWriteSchema.safeParse({
           ...base,
-          aliases: Array.from({ length: 21 }, (_, i) => `A${i}`),
+          aliases: Array.from({ length: 501 }, (_, i) => `A${i}`),
         }).success,
       ).toBe(false);
     });
