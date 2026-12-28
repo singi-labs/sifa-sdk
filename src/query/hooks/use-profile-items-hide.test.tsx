@@ -83,6 +83,30 @@ describe('useHideProfileItem', () => {
   });
 });
 
+describe('hiding a tool', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('hide and unhide send itemType tool with the tool rkey', async () => {
+    const fetchImpl = jsonFetch({ ok: true });
+    const { Wrapper } = makeWrapper(fetchImpl, baseConfig);
+    const hide = renderHook(() => useHideProfileItem('did:plc:x'), { wrapper: Wrapper });
+    const unhide = renderHook(() => useUnhideProfileItem('did:plc:x'), { wrapper: Wrapper });
+    const input = { itemType: 'tool', source: 'pds', itemId: '3k1' } as const;
+
+    await act(async () => {
+      await hide.result.current.mutateAsync(input);
+      await unhide.result.current.mutateAsync(input);
+    });
+
+    expect(getCall(fetchImpl, 0)[1].method).toBe('POST');
+    expect(JSON.parse(getCall(fetchImpl, 0)[1].body as string)).toEqual(input);
+    expect(getCall(fetchImpl, 1)[1].method).toBe('DELETE');
+    expect(JSON.parse(getCall(fetchImpl, 1)[1].body as string)).toEqual(input);
+  });
+});
+
 describe('useUnhideProfileItem', () => {
   afterEach(() => {
     vi.restoreAllMocks();

@@ -59,6 +59,21 @@ export {
 export { createEducation, deleteEducation, updateEducation } from './education.js';
 export { setSectionPrimary, unsetSectionPrimary, type PrimarySection } from './section-primary.js';
 export { createSkill, deleteSkill, updateSkill } from './skills.js';
+export {
+  createTool,
+  declineTools,
+  dismissToolSuggestion,
+  fetchMyTools,
+  fetchToolSuggestions,
+  linkTool,
+  resolveToolUrl,
+  searchTools,
+  unlinkTool,
+  type CreateToolFailure,
+  type CreateToolInput,
+  type CreateToolResult,
+  type DismissToolSuggestionInput,
+} from './tools.js';
 export { createRecord, deleteRecord, updateRecord } from './records.js';
 export {
   createProfileLocation,

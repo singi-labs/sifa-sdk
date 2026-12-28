@@ -62,6 +62,21 @@ export {
 } from './fetchers/skills.js';
 export { createRecord, deleteRecord, updateRecord } from './fetchers/records.js';
 export {
+  createTool,
+  declineTools,
+  dismissToolSuggestion,
+  fetchMyTools,
+  fetchToolSuggestions,
+  linkTool,
+  resolveToolUrl,
+  searchTools,
+  unlinkTool,
+  type CreateToolFailure,
+  type CreateToolInput,
+  type CreateToolResult,
+  type DismissToolSuggestionInput,
+} from './fetchers/tools.js';
+export {
   createProfileLocation,
   deleteProfileLocation,
   updateProfileLocation,
@@ -483,6 +498,19 @@ export {
   type UpdateSkillVariables,
   type UpdateSkillSubCategoriesVariables,
 } from './hooks/use-skill-mutations.js';
+export {
+  useCreateTool,
+  useDeclineTools,
+  useDismissToolSuggestion,
+  useLinkTool,
+  useMyTools,
+  useResolveToolUrl,
+  useToolSearch,
+  useToolSuggestions,
+  useUnlinkTool,
+  type ToolLinkVariables,
+  type UseToolSearchOptions,
+} from './hooks/use-tools.js';
 export {
   useCreateRecord,
   useDeleteRecord,

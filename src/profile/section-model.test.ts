@@ -30,6 +30,7 @@ describe('ALL_SECTIONS order (evidence-first)', () => {
       'presentations',
       'publications',
       'skills',
+      'tools',
       'credentials',
       'education',
       'courses',
@@ -43,6 +44,10 @@ describe('ALL_SECTIONS order (evidence-first)', () => {
 
   it('places Skills at the end of the Experience block, right after Publications', () => {
     expect(ids.indexOf('skills')).toBe(ids.indexOf('publications') + 1);
+  });
+
+  it('places Tools & gear right after Skills', () => {
+    expect(ids.indexOf('tools')).toBe(ids.indexOf('skills') + 1);
   });
 
   it('places the show-your-work block (projects, talks, publications) above the formal block', () => {
@@ -78,6 +83,10 @@ describe('SECTION_LABELS', () => {
     for (const { id } of ALL_SECTIONS) {
       expect(SECTION_LABELS[id]).toBeTruthy();
     }
+  });
+
+  it('labels tools as "Tools & gear"', () => {
+    expect(SECTION_LABELS.tools).toBe('Tools & gear');
   });
 
   it('renders other-profiles as "Links"', () => {
@@ -122,6 +131,7 @@ describe('isSectionPopulated: hidden items', () => {
     ['education', 'education'],
     ['courses', 'courses'],
     ['projects', 'projects'],
+    ['tools', 'tools'],
     ['credentials', 'certifications'],
     ['publications', 'publications'],
     ['involvement', 'involvement'],
@@ -240,5 +250,24 @@ describe('investments placement', () => {
   it('sits below the show-your-work and formal blocks', () => {
     expect(ids.indexOf('investments')).toBeGreaterThan(ids.indexOf('projects'));
     expect(ids.indexOf('investments')).toBeGreaterThan(ids.indexOf('credentials'));
+  });
+});
+
+describe('tools section visibility', () => {
+  const tool = { rkey: 't', name: 'Figma', hidden: false };
+
+  it('shows owners the section with no tools', () => {
+    expect(getVisibleSectionIds(profile({}), true)).toContain('tools');
+  });
+
+  it('hides the section from visitors with no tools or only hidden tools', () => {
+    expect(getVisibleSectionIds(profile({}), false)).not.toContain('tools');
+    expect(
+      getVisibleSectionIds(profile({ tools: [{ ...tool, hidden: true }] as never }), false),
+    ).not.toContain('tools');
+  });
+
+  it('shows visitors the section with a visible tool', () => {
+    expect(getVisibleSectionIds(profile({ tools: [tool] as never }), false)).toContain('tools');
   });
 });

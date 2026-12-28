@@ -12,6 +12,7 @@ export const HIDDEN_ITEM_TYPES = [
   'honor',
   'language',
   'externalAccount',
+  'tool',
 ] as const;
 export type HiddenItemType = (typeof HIDDEN_ITEM_TYPES)[number];
 

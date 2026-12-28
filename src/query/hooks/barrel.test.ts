@@ -26,6 +26,10 @@ describe('@singi-labs/sifa-sdk/query/hooks barrel', () => {
     expect(typeof Hooks.useUpdateActivityPreferences).toBe('function');
     expect(typeof Hooks.useSiteActivityPreset).toBe('function');
     expect(typeof Hooks.useStats).toBe('function');
+    expect(typeof Hooks.useMyTools).toBe('function');
+    expect(typeof Hooks.useToolSearch).toBe('function');
+    expect(typeof Hooks.useCreateTool).toBe('function');
+    expect(typeof Hooks.useDeclineTools).toBe('function');
   });
 
   it('re-exports the confirmation hooks', () => {
