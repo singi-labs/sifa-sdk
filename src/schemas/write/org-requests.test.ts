@@ -140,7 +140,7 @@ describe('OrgProfileUpdateRequestSchema', () => {
       ).toBe(false);
     });
 
-    it('caps addresses and links at 20 (matching sifa-api)', () => {
+    it('caps addresses and links at the lexicon cap, not the editor limit (#833)', () => {
       const address = { country: 'NL' };
       const link = { name: 'x', url: 'https://acme.com' };
       expect(
@@ -149,16 +149,24 @@ describe('OrgProfileUpdateRequestSchema', () => {
           addresses: Array.from({ length: 20 }, () => address),
         }).success,
       ).toBe(true);
+      // sifa-workspace#833 step 3: the route cap is the lexicon cap. The editor
+      // limits adding rows; existing rows written by another app round-trip.
       expect(
         OrgProfileUpdateRequestSchema.safeParse({
           ...base,
-          addresses: Array.from({ length: 21 }, () => address),
+          addresses: Array.from({ length: 500 }, () => address),
+        }).success,
+      ).toBe(true);
+      expect(
+        OrgProfileUpdateRequestSchema.safeParse({
+          ...base,
+          addresses: Array.from({ length: 501 }, () => address),
         }).success,
       ).toBe(false);
       expect(
         OrgProfileUpdateRequestSchema.safeParse({
           ...base,
-          links: Array.from({ length: 21 }, () => link),
+          links: Array.from({ length: 501 }, () => link),
         }).success,
       ).toBe(false);
     });
@@ -180,20 +188,27 @@ describe('OrgProfileUpdateRequestSchema', () => {
       ).toBe(true);
     });
 
-    it('requires the industry token and caps industries at 10 / aliases at 20', () => {
+    it('requires the industry token and caps industries and aliases at the lexicon cap', () => {
       expect(OrgProfileUpdateRequestSchema.safeParse({ ...base, industries: [{}] }).success).toBe(
         false,
       );
       expect(
         OrgProfileUpdateRequestSchema.safeParse({
           ...base,
-          industries: Array.from({ length: 11 }, () => ({ industry: 'x' })),
+          industries: Array.from({ length: 500 }, () => ({ industry: 'x' })),
+          aliases: Array.from({ length: 500 }, (_, i) => `A${i}`),
+        }).success,
+      ).toBe(true);
+      expect(
+        OrgProfileUpdateRequestSchema.safeParse({
+          ...base,
+          industries: Array.from({ length: 501 }, () => ({ industry: 'x' })),
         }).success,
       ).toBe(false);
       expect(
         OrgProfileUpdateRequestSchema.safeParse({
           ...base,
-          aliases: Array.from({ length: 21 }, (_, i) => `A${i}`),
+          aliases: Array.from({ length: 501 }, (_, i) => `A${i}`),
         }).success,
       ).toBe(false);
     });

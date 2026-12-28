@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { LEXICON_ARRAY_CAPS } from '../shared.js';
+
 import { orgAliasField, orgDescriptionField, orgNameField } from '../org-profile.js';
 import { orgFoundedSchema } from './org-profile.js';
 
@@ -56,7 +58,8 @@ const orgLinkSchema = z.object({
 /**
  * Body accepted by `PUT /api/org/profile` (edit the org record).
  *
- * Mirrors `profileBodySchema` in sifa-api `src/routes/org-settings.ts` EXACTLY.
+ * Same body as `profileBodySchema` in sifa-api `src/routes/org-settings.ts`; the
+ * array caps there follow this schema (sifa-workspace#833 step 3).
  * Distinct from {@link OrgClaimRequestSchema}: no `authorityAck` (already
  * asserted at claim time), and an optional `logo` blob ref (a cleared field is
  * omitted, driving the fresh-from-body PDS PUT -- no spread-merge).
@@ -66,10 +69,10 @@ export const OrgProfileUpdateRequestSchema = z.object({
   description: orgDescriptionField.optional(),
   website: z.string().max(2048).optional(),
   contact: z.string().max(320).optional(),
-  entityRefs: z.array(z.string().min(1).max(2048)).min(1).max(20),
+  entityRefs: z.array(z.string().min(1).max(2048)).min(1).max(LEXICON_ARRAY_CAPS.default),
   logo: orgLogoBlobSchema.optional(),
   /** Structured physical locations (headquarters, offices) shown on the org page. */
-  addresses: z.array(orgAddressSchema).max(20).optional(),
+  addresses: z.array(orgAddressSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   /**
    * Self-selected headcount band (a declared bucket, never a calculated count).
    * Open string: any value is accepted so future ranges do not break the
@@ -78,7 +81,7 @@ export const OrgProfileUpdateRequestSchema = z.object({
   companySize: z.string().max(64).optional(),
   companyType: z.string().max(64).optional(),
   /** Featured links surfaced on the org page (each url http(s)). */
-  links: z.array(orgLinkSchema).max(20).optional(),
+  links: z.array(orgLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   /**
    * Self-declared industry/domain pairs (same shape as the person profile).
    * Registry-sourced classifications are layered separately, not self-declared.
@@ -90,12 +93,12 @@ export const OrgProfileUpdateRequestSchema = z.object({
         domain: z.string().max(100).optional(),
       }),
     )
-    .max(10)
+    .max(LEXICON_ARRAY_CAPS.default)
     .optional(),
   /** Self-declared founding date: year (YYYY), month (YYYY-MM), or full date (YYYY-MM-DD). */
   founded: orgFoundedSchema.optional(),
   /** Self-declared alternative names / acronyms ("also known as"). */
-  aliases: z.array(orgAliasField.min(1)).max(20).optional(),
+  aliases: z.array(orgAliasField.min(1)).max(LEXICON_ARRAY_CAPS.default).optional(),
   /** Sole-trader opt-in; see {@link OrgClaimRequestSchema}. Flippable after the claim. */
   personalProfileVisible: z.boolean().optional(),
 });

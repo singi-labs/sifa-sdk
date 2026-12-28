@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { LEXICON_ARRAY_CAPS } from '../shared.js';
+
 import { orgAliasField, orgDescriptionField, orgNameField } from '../org-profile.js';
 import { orgFoundedSchema } from './org-profile.js';
 
@@ -43,7 +45,8 @@ const orgIndustrySchema = z.object({
 /**
  * Body accepted by `POST /api/org/claim` (the org claim wizard finalize).
  *
- * Mirrors `claimBodySchema` in sifa-api `src/routes/org-claim.ts` EXACTLY: the
+ * Same body as `claimBodySchema` in sifa-api `src/routes/org-claim.ts`; the
+ * array caps there follow this schema (sifa-workspace#833 step 3). Holds the
  * editable profile fields plus `entityRefs` (at least one -- a claim without a
  * binding renders but aggregates nothing) and the `authorityAck` checkbox
  * (`literal(true)` -- the logged "I am authorized to represent this org"
@@ -57,14 +60,14 @@ export const OrgClaimRequestSchema = z.object({
   description: orgDescriptionField.optional(),
   website: z.string().max(2048).optional(),
   contact: z.string().max(320).optional(),
-  entityRefs: z.array(z.string().min(1).max(2048)).min(1).max(20),
-  addresses: z.array(orgAddressSchema).max(20).optional(),
+  entityRefs: z.array(z.string().min(1).max(2048)).min(1).max(LEXICON_ARRAY_CAPS.default),
+  addresses: z.array(orgAddressSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   companySize: z.string().max(64).optional(),
   companyType: z.string().max(64).optional(),
-  links: z.array(orgLinkSchema).max(20).optional(),
-  industries: z.array(orgIndustrySchema).max(10).optional(),
+  links: z.array(orgLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
+  industries: z.array(orgIndustrySchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   founded: orgFoundedSchema.optional(),
-  aliases: z.array(orgAliasField.min(1)).max(20).optional(),
+  aliases: z.array(orgAliasField.min(1)).max(LEXICON_ARRAY_CAPS.default).optional(),
   /**
    * Sole-trader opt-in: keep the claimant's personal profile visible at `/p/`
    * alongside the new company page at `/c/`. Omitted or false presents the

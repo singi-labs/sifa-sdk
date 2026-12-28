@@ -70,11 +70,12 @@ export const PROFILE_TEXT_LIMITS = {
 } as const;
 
 /**
- * Array caps for the read schemas (`schemas/*`, not `write/`). Lexicons
- * constrain meaning, not amounts (singi-labs/sifa-workspace#833), so a reader
- * accepts these counts and truncates for display. These are the #833 target
- * caps; the sifa-lexicons change follows. Sifa's own, lower editor limits
- * live in `write/`.
+ * Array caps shared by the read schemas and the write schemas. Lexicons
+ * constrain meaning, not amounts (singi-labs/sifa-workspace#833): a reader
+ * accepts these counts and truncates for display, and a write accepts them so
+ * a record another app wrote is never refused for its size. sifa-lexicons
+ * 0.15.17 carries the same numbers. Sifa's editors limit adding items; that
+ * limit never applies to what an existing record already holds.
  */
 export const LEXICON_ARRAY_CAPS = {
   /** Links, members, skills, tools and every other open list. */
