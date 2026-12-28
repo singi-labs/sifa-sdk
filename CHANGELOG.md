@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.6
+
+### Patch Changes
+
+- 6bea8f9: Media on project and talk records (sifa-lexicons 0.15.16, singi-labs/sifa-workspace#832). New `media` read field on `ProfileProjectRecordSchema`, `ProfilePresentationRecordSchema` and `ProfilePresentationDeliveryRecordSchema`: an open union of `MediaImageSchema`, `MediaVideoSchema` and `MediaDocumentSchema` (blob, required `alt`, optional `caption`; image also `aspectRatio`), items with an unknown `$type` pass through. Type guards `isMediaImage` / `isMediaVideo` / `isMediaDocument`, `featuredMediaImage`, `MEDIA_ITEM_TYPES`. New `links` read field on projects (`ArtifactLinkSchema`); artifact-link kinds gain `image` and `document`. Term mappings synced (`media` -> `schema:associatedMedia`). Write schemas unchanged: Sifa does not write media yet, and sifa-api (PR 1927) carries `media` and `links` over on every form-driven update so a read-modify-write through Sifa keeps what another app wrote. `ArtifactLinkSchema` moved to its own module (still re-exported from `profile-involvement`).
+
 ## 0.26.5
 
 ### Patch Changes
