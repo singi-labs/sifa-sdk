@@ -806,3 +806,98 @@ describe('at.marque.domain — the registered domain is the link', () => {
     expect(toStreamCardVM(marque(undefined)).sourceUrl).toBeUndefined();
   });
 });
+
+describe('toStreamCardVM — userinput feedback context', () => {
+  const SPACE_URI = 'at://did:plc:opencode/app.userinput.space/3space';
+  const discussion = (overrides: Partial<ActivityItem> = {}): ActivityItem =>
+    bskyPost({
+      uri: `at://${DID}/app.userinput.discussion/3d`,
+      collection: 'app.userinput.discussion',
+      rkey: '3d',
+      appId: 'userinput',
+      appName: 'User Input',
+      category: 'Feedback',
+      record: {
+        $type: 'app.userinput.discussion',
+        title: 'beans support?',
+        body: 'would love beans',
+        space: { uri: SPACE_URI, cid: 'c' },
+        createdAt: '2026-12-28T00:00:00Z',
+      },
+      ...overrides,
+    });
+
+  it('titles a discussion "Posted feedback" and keeps its own title as content', () => {
+    const vm = toStreamCardVM(discussion());
+    expect(vm.verb).toBe('postedFeedback');
+    expect(vm.title).toBe('Posted feedback');
+    expect(streamCardContent(vm)?.text).toBe('beans support?');
+    expect(vm.context).toBeUndefined();
+  });
+
+  it('folds the api-resolved space onto the VM as context', () => {
+    const vm = toStreamCardVM(
+      discussion({
+        contextTitle: 'OpenCode',
+        contextUrl: 'https://userinput.app/s/did:plc:opencode/3space',
+      }),
+    );
+    expect(vm.context).toEqual({
+      title: 'OpenCode',
+      url: 'https://userinput.app/s/did:plc:opencode/3space',
+    });
+    expect(streamCardVMSchema.safeParse(vm).success).toBe(true);
+  });
+
+  it('keeps a context title without a url', () => {
+    const vm = toStreamCardVM(discussion({ contextTitle: 'OpenCode' }));
+    expect(vm.context).toEqual({ title: 'OpenCode' });
+  });
+
+  it('ignores a blank context title', () => {
+    const vm = toStreamCardVM(discussion({ contextTitle: '  ', contextUrl: 'https://x.test' }));
+    expect(vm.context).toBeUndefined();
+  });
+
+  it('trims the title and drops a url that is not http(s)', () => {
+    expect(toStreamCardVM(discussion({ contextTitle: '  OpenCode ' })).context).toEqual({
+      title: 'OpenCode',
+    });
+    for (const contextUrl of [SPACE_URI, 'javascript:alert(1)', 'data:text/html,x', '  ']) {
+      const vm = toStreamCardVM(discussion({ contextTitle: 'OpenCode', contextUrl }));
+      expect(vm.context).toEqual({ title: 'OpenCode' });
+    }
+  });
+
+  it('gives a reply both the replied-to discussion and the space it lives in', () => {
+    const vm = toStreamCardVM(
+      bskyPost({
+        uri: `at://${DID}/app.userinput.reply/3r`,
+        collection: 'app.userinput.reply',
+        rkey: '3r',
+        appId: 'userinput',
+        appName: 'User Input',
+        category: 'Feedback',
+        record: {
+          $type: 'app.userinput.reply',
+          body: 'same here',
+          subject: { uri: 'at://did:plc:jp/app.userinput.discussion/3x', cid: 'c' },
+          createdAt: '2026-12-28T00:00:00Z',
+        },
+        subjectTitle: 'OpenCode Go signin appears not to work?',
+        subjectUrl: 'https://userinput.app/d/did:plc:jp/3x',
+        contextTitle: 'OpenCode',
+        contextUrl: 'https://userinput.app/s/did:plc:opencode/3space',
+      }),
+    );
+    expect(vm.title).toBe('Replied to');
+    expect(streamCardContent(vm)).toEqual({
+      text: 'OpenCode Go signin appears not to work?',
+      url: 'https://userinput.app/d/did:plc:jp/3x',
+    });
+    expect(vm.context).toEqual({
+      title: 'OpenCode',
+      url: 'https://userinput.app/s/did:plc:opencode/3space',
+    });
+  });
+});

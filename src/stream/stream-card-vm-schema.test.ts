@@ -151,3 +151,18 @@ describe('streamMediaSchema', () => {
     );
   });
 });
+
+describe('streamCardVMSchema — context', () => {
+  it('accepts a context with and without a url, and rejects one without a title', () => {
+    expect(
+      streamCardVMSchema.safeParse({ ...baseVM, context: { title: 'OpenCode', url: 'https://x' } })
+        .success,
+    ).toBe(true);
+    expect(
+      streamCardVMSchema.safeParse({ ...baseVM, context: { title: 'OpenCode' } }).success,
+    ).toBe(true);
+    expect(streamCardVMSchema.safeParse({ ...baseVM, context: { url: 'https://x' } }).success).toBe(
+      false,
+    );
+  });
+});

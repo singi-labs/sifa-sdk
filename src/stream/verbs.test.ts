@@ -127,3 +127,9 @@ describe('margin notes', () => {
     expect(verbForCollection('at.margin.note')).toBe('annotated');
   });
 });
+
+describe('userinput feedback', () => {
+  it('maps a feedback discussion to its own verb instead of the "Shared" default', () => {
+    expect(verbForCollection('app.userinput.discussion')).toBe('postedFeedback');
+  });
+});

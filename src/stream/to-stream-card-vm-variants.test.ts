@@ -592,9 +592,25 @@ describe('toStreamCardVM — relational subject exposure', () => {
 
   it('reads a reply parent as the subject', () => {
     const vm = toStreamCardVM(
-      item('app.userinput.reply', {
+      item('com.example.comment', {
         text: 'agreed',
-        reply: { parent: { uri: 'at://did:plc:x/app.userinput.discussion/1' } },
+        reply: { parent: { uri: 'at://did:plc:x/com.example.thread/1' } },
+      }),
+    );
+    expect(vm.subject).toMatchObject({
+      kind: 'record',
+      uri: 'at://did:plc:x/com.example.thread/1',
+    });
+  });
+
+  // app.userinput.reply points at its discussion through a `subject` strongRef
+  // (the lexicon shape; `parent` there is an optional threading ref to another
+  // reply), not through a Bluesky-style `reply.parent`.
+  it('reads a userinput reply subject strongRef as the subject', () => {
+    const vm = toStreamCardVM(
+      item('app.userinput.reply', {
+        body: 'agreed',
+        subject: { uri: 'at://did:plc:x/app.userinput.discussion/1', cid: 'c' },
       }),
     );
     expect(vm.subject).toMatchObject({

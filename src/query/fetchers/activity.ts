@@ -51,6 +51,13 @@ export interface ActivityItem {
   authorDisplayName?: string;
   authorAvatar?: string;
   /**
+   * Name and http(s) URL of the container the record was filed in (the
+   * userinput space a feedback discussion or reply belongs to), set by the
+   * server. Mirrors the stream `ActivityItem` fields the view-model reads.
+   */
+  contextTitle?: string;
+  contextUrl?: string;
+  /**
    * Set by the server when an `app.bsky.embed.record` quote was already
    * resolved upstream (AppView path). Mutually exclusive with `quotedPostUri`.
    */

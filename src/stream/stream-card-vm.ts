@@ -253,6 +253,16 @@ export type StreamCardSubject =
   | { kind: 'record'; uri: string; title?: string; url?: string };
 
 /**
+ * The container a record was filed in, when that names something the record
+ * itself does not: the app whose userinput space holds a feedback discussion.
+ * Rendered as a trailing "in {title}" clause, linked to `url` when present.
+ */
+export interface StreamCardContext {
+  title: string;
+  url?: string;
+}
+
+/**
  * Presentation-ready, framework-free, serializable view-model for one activity
  * item. Produced by {@link toStreamCardVM}. Common chrome fields are always
  * present; `body` is a discriminated union both renderers switch on.
@@ -288,6 +298,11 @@ export interface StreamCardVM {
   externalLink?: StreamExternalLink;
   theme?: StreamTheme;
   subject?: StreamCardSubject;
+  /**
+   * The container the record was filed in (the app a feedback discussion is
+   * about), resolved by sifa-api. Absent when the record stands on its own.
+   */
+  context?: StreamCardContext;
   /**
    * Contributor and attachment detail for a hypercert claim, passed through
    * from the `ActivityItem` sifa-api hydrated. Renderers show a credit roll

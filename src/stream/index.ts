@@ -12,6 +12,7 @@ export type {
   StreamAddress,
   StreamAuthor,
   StreamCardBody,
+  StreamCardContext,
   StreamCardSubject,
   StreamCardVM,
   StreamExternalLink,
@@ -27,6 +28,7 @@ export type {
 export {
   streamAddressSchema,
   streamCardBodySchema,
+  streamCardContextSchema,
   streamCardSubjectSchema,
   streamCardVMSchema,
   streamExternalLinkSchema,

@@ -8,6 +8,7 @@ import type {
   StreamAddress,
   StreamAuthor,
   StreamCardBody,
+  StreamCardContext,
   StreamCardSubject,
   StreamCardVM,
   StreamExternalLink,
@@ -234,6 +235,7 @@ const TITLE_BY_VERB: Record<StreamVerb, (label: string, hasSubject: boolean) => 
   verified: () => 'Verified',
   received: () => 'Received',
   styledCharacter: () => 'Styled a character',
+  postedFeedback: () => 'Posted feedback',
 };
 
 /**
@@ -1058,6 +1060,21 @@ function withResolvedSubjectMeta(
   return { ...subject, ...(title ? { title } : {}), ...(url ? { url } : {}) };
 }
 
+/**
+ * The api-resolved container the record belongs to (the userinput space a
+ * feedback discussion or reply was filed in), as the VM's `context`. A title
+ * is required: a bare url names nothing. Blank titles count as absent; a
+ * non-http(s) url is dropped.
+ */
+function resolvedContext(item: ActivityItem): StreamCardContext | undefined {
+  const title = nonBlankString(item.contextTitle)?.trim();
+  if (!title) return undefined;
+  // The url is rendered as an anchor, so only http(s) passes: an at-uri or a
+  // script scheme forwarded from someone else's record must not become a link.
+  const url = httpUrl(item.contextUrl?.trim());
+  return url ? { title, url } : { title };
+}
+
 /** Recognize one facet feature (link / mention / tag), tolerating a missing $type. */
 function parseFacetFeature(
   features: unknown[],
@@ -1244,6 +1261,11 @@ export function toStreamCardVM(
   // body-variant return path keeps it.
   if (item.hypercertDetails) vm.hypercertDetails = item.hypercertDetails;
   if (item.certifiedDetails) vm.certifiedDetails = item.certifiedDetails;
+
+  // The container the record was filed in (a userinput space), resolved by
+  // sifa-api. Set here, like sourceUrl, so every body-variant path keeps it.
+  const context = resolvedContext(item);
+  if (context) vm.context = context;
 
   // Repost / reply target, normalized through the same transform. Its own
   // sourceUrl is computed by this recursion.
