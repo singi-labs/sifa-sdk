@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.7
+
+### Patch Changes
+
+- 1c5cadd: `NetworkMapGroup` now includes an optional `keywords` array: words typical of a group compared with your other groups, drawn from public bios and Sifa profile data. Broad groups get up to 5 keywords and subgroups up to 3; the field is absent on older maps.
+
 ## 0.26.6
 
 ### Patch Changes
