@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
 import { BlobRefSchema } from './blob-ref.js';
-import { datetimeSchema, externalRecordRefSchema, maxGraphemes, uriSchema } from './shared.js';
+import {
+  datetimeSchema,
+  externalRecordRefSchema,
+  LEXICON_ARRAY_CAPS,
+  maxGraphemes,
+  uriSchema,
+} from './shared.js';
 
 /**
  * Duration of a presentation, in minutes. Mirrors
@@ -40,9 +46,9 @@ export const ProfilePresentationRecordSchema = z.object({
   duration: PresentationDurationSchema.optional(),
   intendedAudiences: z
     .array(z.string().refine(maxGraphemes(100)).max(1000))
-    .max(20)
+    .max(LEXICON_ARRAY_CAPS.default)
     .optional(),
-  links: z.array(PresentationLinkSchema).max(20).optional(),
+  links: z.array(PresentationLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   // Optional reference to a long-form write-up (pub.leaflet.document or
   // site.standard.document). Plain at-uri + optional cid so it tracks edits.
   writeupRef: externalRecordRefSchema.optional(),

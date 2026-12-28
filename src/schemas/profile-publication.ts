@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
-import { datetimeSchema, didSchema, maxGraphemes, partialDateSchema, uriSchema } from './shared.js';
+import {
+  datetimeSchema,
+  didSchema,
+  LEXICON_ARRAY_CAPS,
+  maxGraphemes,
+  partialDateSchema,
+  uriSchema,
+} from './shared.js';
 
 /** Author shape from `id.sifa.profile.publication#author`. */
 export const PublicationAuthorSchema = z.object({
@@ -24,8 +31,8 @@ export const ProfilePublicationRecordSchema = z.object({
   publisher: z.string().refine(maxGraphemes(100)).max(1000).optional(),
   url: uriSchema.optional(),
   description: z.string().refine(maxGraphemes(5000)).max(50000).optional(),
-  authors: z.array(PublicationAuthorSchema).max(50).optional(),
-  relatedIdentifiers: z.array(RelatedIdentifierSchema).max(20).optional(),
+  authors: z.array(PublicationAuthorSchema).max(LEXICON_ARRAY_CAPS.authors).optional(),
+  relatedIdentifiers: z.array(RelatedIdentifierSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   publishedAt: partialDateSchema.optional(),
   isPrimary: z.boolean().optional(),
   createdAt: datetimeSchema,

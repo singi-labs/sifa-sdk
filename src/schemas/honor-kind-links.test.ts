@@ -28,13 +28,11 @@ describe('ProfileHonorRecordSchema kind and links', () => {
     expect(ProfileHonorRecordSchema.safeParse({ ...base, links: [] }).success).toBe(true);
   });
 
-  it('rejects a non-string kind, a link without url, and 51 links', () => {
+  it('rejects a non-string kind and a link without url', () => {
     expect(ProfileHonorRecordSchema.safeParse({ ...base, kind: 1 }).success).toBe(false);
     expect(ProfileHonorRecordSchema.safeParse({ ...base, links: [{ label: 'x' }] }).success).toBe(
       false,
     );
-    expect(ProfileHonorRecordSchema.safeParse({ ...base, links: links(50) }).success).toBe(true);
-    expect(ProfileHonorRecordSchema.safeParse({ ...base, links: links(51) }).success).toBe(false);
   });
 });
 

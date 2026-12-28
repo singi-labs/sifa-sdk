@@ -3,9 +3,10 @@ import { z } from 'zod';
 import {
   datetimeSchema,
   didSchema,
+  externalRecordRefSchema,
+  LEXICON_ARRAY_CAPS,
   maxGraphemes,
   partialDateSchema,
-  externalRecordRefSchema,
   selfLabelsSchema,
   skillRefSchema,
   strongRefSchema,
@@ -36,7 +37,7 @@ export const ProfileProjectRecordSchema = z.object({
   role: z.string().refine(maxGraphemes(256)).max(2560).optional(),
   description: z.string().refine(maxGraphemes(5000)).max(50000).optional(),
   url: uriSchema.optional(),
-  members: z.array(projectMemberRefSchema).max(50).optional(),
+  members: z.array(projectMemberRefSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   /**
    * The canonical `id.sifa.project.self` this personal entry corresponds to.
    * A composition link. For the same project recorded on someone else's
@@ -52,8 +53,21 @@ export const ProfileProjectRecordSchema = z.object({
   position: strongRefSchema.optional(),
   startedAt: partialDateSchema.optional(),
   endedAt: partialDateSchema.optional(),
-  skills: z.array(skillRefSchema).max(50).optional(),
-  tools: z.array(toolRefSchema).max(50).optional(),
+  /**
+   * Event occurrences this project organized or hosted, each a reference to a
+   * `community.lexicon.calendar.event`. Entries that do not resolve are ignored.
+   */
+  events: z
+    .array(
+      z.object({
+        event: externalRecordRefSchema,
+        role: z.string().refine(maxGraphemes(64)).max(640).optional(),
+      }),
+    )
+    .max(LEXICON_ARRAY_CAPS.default)
+    .optional(),
+  skills: z.array(skillRefSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
+  tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   labels: selfLabelsSchema.optional(),
   isPrimary: z.boolean().optional(),
   createdAt: datetimeSchema,

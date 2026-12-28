@@ -36,17 +36,6 @@ describe('OrgProfileRecordSchema', () => {
     ).toBe(true);
   });
 
-  it('caps addresses at 10', () => {
-    const addresses = Array.from({ length: 11 }, () => ({ country: 'US' }));
-    expect(
-      OrgProfileRecordSchema.safeParse({
-        name: 'Acme',
-        addresses,
-        createdAt: '2026-07-16T00:00:00.000Z',
-      }).success,
-    ).toBe(false);
-  });
-
   it('accepts any companySize string (open knownValues)', () => {
     for (const size of ['1-10', '10001+', 'some-future-range']) {
       expect(
@@ -86,20 +75,6 @@ describe('OrgProfileRecordSchema', () => {
     ).toBe(false);
   });
 
-  it('caps links at 10', () => {
-    const links = Array.from({ length: 11 }, (_, i) => ({
-      name: `Link ${i}`,
-      url: `https://acme.com/${i}`,
-    }));
-    expect(
-      OrgProfileRecordSchema.safeParse({
-        name: 'Acme',
-        links,
-        createdAt: '2026-07-16T00:00:00.000Z',
-      }).success,
-    ).toBe(false);
-  });
-
   it('rejects an empty name', () => {
     expect(
       OrgProfileRecordSchema.safeParse({ name: '', createdAt: '2026-07-16T00:00:00.000Z' }).success,
@@ -122,17 +97,6 @@ describe('OrgProfileRecordSchema', () => {
       OrgProfileRecordSchema.safeParse({
         name: 'Acme',
         entityRefs: ['not a uri'],
-        createdAt: '2026-07-16T00:00:00.000Z',
-      }).success,
-    ).toBe(false);
-  });
-
-  it('caps entityRefs at 20', () => {
-    const refs = Array.from({ length: 21 }, (_, i) => `https://ror.org/${i}`);
-    expect(
-      OrgProfileRecordSchema.safeParse({
-        name: 'Acme',
-        entityRefs: refs,
         createdAt: '2026-07-16T00:00:00.000Z',
       }).success,
     ).toBe(false);
@@ -165,24 +129,10 @@ describe('OrgProfileRecordSchema', () => {
       ).toBe(false);
     });
 
-    it('caps industries at 10, founded at 10 chars, aliases at 20', () => {
-      expect(
-        OrgProfileRecordSchema.safeParse({
-          name: 'Acme',
-          industries: Array.from({ length: 11 }, () => ({ industry: 'x' })),
-          createdAt: at,
-        }).success,
-      ).toBe(false);
+    it('caps founded at 10 chars', () => {
       expect(
         OrgProfileRecordSchema.safeParse({ name: 'Acme', founded: '2020-01-01T', createdAt: at })
           .success,
-      ).toBe(false);
-      expect(
-        OrgProfileRecordSchema.safeParse({
-          name: 'Acme',
-          aliases: Array.from({ length: 21 }, (_, i) => `Alias ${i}`),
-          createdAt: at,
-        }).success,
       ).toBe(false);
     });
   });

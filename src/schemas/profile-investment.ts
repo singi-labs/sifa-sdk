@@ -4,6 +4,7 @@ import { ArtifactLinkSchema } from './profile-involvement.js';
 import {
   datetimeSchema,
   didSchema,
+  LEXICON_ARRAY_CAPS,
   maxGraphemes,
   partialDateSchema,
   selfLabelsSchema,
@@ -56,7 +57,7 @@ export const ProfileInvestmentRecordSchema = z
     startedAt: partialDateSchema.optional(),
     endedAt: partialDateSchema.optional(),
     description: z.string().refine(maxGraphemes(5000)).max(50000).optional(),
-    links: z.array(ArtifactLinkSchema).max(50).optional(),
+    links: z.array(ArtifactLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
     labels: selfLabelsSchema.optional(),
     createdAt: datetimeSchema,
   })

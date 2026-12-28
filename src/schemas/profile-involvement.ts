@@ -4,6 +4,7 @@ import {
   datetimeSchema,
   didSchema,
   externalRecordRefSchema,
+  LEXICON_ARRAY_CAPS,
   maxGraphemes,
   partialDateSchema,
   selfLabelsSchema,
@@ -48,7 +49,7 @@ export const ProfileInvolvementRecordSchema = z
     description: z.string().refine(maxGraphemes(5000)).max(50000).optional(),
     startedAt: partialDateSchema.optional(),
     endedAt: partialDateSchema.optional(),
-    links: z.array(ArtifactLinkSchema).max(50).optional(),
+    links: z.array(ArtifactLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
     // Portable org entity identifier (Wikidata/ROR/LEI URI) from the resolver
     // typeahead, constrained to http(s) so a script scheme is never a valid ref.
     entityRef: z
@@ -62,11 +63,11 @@ export const ProfileInvolvementRecordSchema = z
     // id.sifa.defs#skillRef references (at-uri to a skill record in the same repo).
     skills: z
       .array(z.object({ uri: z.string() }))
-      .max(50)
+      .max(LEXICON_ARRAY_CAPS.default)
       .optional(),
-    tools: z.array(toolRefSchema).max(50).optional(),
+    tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
     labels: selfLabelsSchema.optional(),
-    collaborators: z.array(projectMemberRefSchema).max(50).optional(),
+    collaborators: z.array(projectMemberRefSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
     sameAs: externalRecordRefSchema.optional(),
     isPrimary: z.boolean().optional(),
     createdAt: datetimeSchema,

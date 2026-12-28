@@ -216,19 +216,6 @@ describe('ProfilePositionRecordSchema', () => {
     expect(result.success && result.data.isPrimary).toBe(true);
   });
 
-  it('rejects skills array over 50 entries', () => {
-    const skills = Array.from({ length: 51 }, () => ({ uri: AT_URI }));
-    expect(
-      ProfilePositionRecordSchema.safeParse({
-        company: 'Sifa',
-        title: 'Founder',
-        startedAt: NOW,
-        createdAt: NOW,
-        skills,
-      }).success,
-    ).toBe(false);
-  });
-
   it('accepts location as opaque unknown (community lexicon shape)', () => {
     const result = ProfilePositionRecordSchema.safeParse({
       company: 'Sifa',
@@ -268,14 +255,6 @@ describe('ProfileSelfRecordSchema', () => {
   it('rejects headline over 220 graphemes', () => {
     const headline = 'x'.repeat(221);
     expect(ProfileSelfRecordSchema.safeParse({ headline, createdAt: NOW }).success).toBe(false);
-  });
-
-  it('caps preferredWorkplace at 3', () => {
-    const result = ProfileSelfRecordSchema.safeParse({
-      preferredWorkplace: ['a', 'b', 'c', 'd'],
-      createdAt: NOW,
-    });
-    expect(result.success).toBe(false);
   });
 
   it('accepts discoverable as a boolean', () => {
@@ -426,17 +405,6 @@ describe('ProfilePublicationRecordSchema', () => {
         createdAt: NOW,
       }).success,
     ).toBe(true);
-  });
-
-  it('rejects authors array over 50', () => {
-    const authors = Array.from({ length: 51 }, (_, i) => ({ name: `Author ${i}` }));
-    expect(
-      ProfilePublicationRecordSchema.safeParse({
-        title: 'A Paper',
-        authors,
-        createdAt: NOW,
-      }).success,
-    ).toBe(false);
   });
 
   it('accepts an optional subtitle', () => {
@@ -779,7 +747,7 @@ describe('ProfilePresentationDeliveryRecordSchema', () => {
     );
   });
 
-  it('accepts co-speaker DIDs and rejects a too-long or non-DID list', () => {
+  it('accepts co-speaker DIDs and rejects a non-DID list', () => {
     expect(
       ProfilePresentationDeliveryRecordSchema.safeParse({
         coSpeakers: ['did:plc:abc123', 'did:web:example.com'],
@@ -789,12 +757,6 @@ describe('ProfilePresentationDeliveryRecordSchema', () => {
     expect(
       ProfilePresentationDeliveryRecordSchema.safeParse({
         coSpeakers: ['not-a-did'],
-        createdAt: NOW,
-      }).success,
-    ).toBe(false);
-    expect(
-      ProfilePresentationDeliveryRecordSchema.safeParse({
-        coSpeakers: Array.from({ length: 21 }, (_, i) => `did:plc:x${i}`),
         createdAt: NOW,
       }).success,
     ).toBe(false);

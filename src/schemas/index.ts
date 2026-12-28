@@ -132,6 +132,7 @@ export {
   didSchema,
   externalRecordRefSchema,
   languageTagSchema,
+  LEXICON_ARRAY_CAPS,
   lexiconString,
   maxBytes,
   maxGraphemes,

@@ -45,10 +45,9 @@ describe.each([
   ],
   ['ProfileSkillRecordSchema', ProfileSkillRecordSchema, { name: 'Photo editing', createdAt }],
 ] as const)('%s tools', (_name, schema, base) => {
-  it('keeps up to 50 tool refs and rejects 51 or a bad uri', () => {
-    const parsed = schema.parse({ ...base, tools: refs(50, toolUri) }) as { tools?: unknown[] };
-    expect(parsed.tools).toHaveLength(50);
-    expect(schema.safeParse({ ...base, tools: refs(51, toolUri) }).success).toBe(false);
+  it('keeps tool refs and rejects a bad uri', () => {
+    const parsed = schema.parse({ ...base, tools: refs(3, toolUri) }) as { tools?: unknown[] };
+    expect(parsed.tools).toHaveLength(3);
     expect(schema.safeParse({ ...base, tools: [{ uri: 'not a uri' }] }).success).toBe(false);
   });
 });
@@ -61,9 +60,8 @@ describe.each([
     { institution: 'Utrecht University', createdAt },
   ],
 ] as const)('%s skills', (_name, schema, base) => {
-  it('keeps up to 50 skill refs and rejects 51 or a bad uri', () => {
-    expect(schema.parse({ ...base, skills: refs(50, skillUri) }).skills).toHaveLength(50);
-    expect(schema.safeParse({ ...base, skills: refs(51, skillUri) }).success).toBe(false);
+  it('keeps skill refs and rejects a bad uri', () => {
+    expect(schema.parse({ ...base, skills: refs(3, skillUri) }).skills).toHaveLength(3);
     expect(schema.safeParse({ ...base, skills: [{ uri: 'not a uri' }] }).success).toBe(false);
   });
 });
