@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.4
+
+### Patch Changes
+
+- 4944f21: `MyTool` carries `iconPath` and `productUrl` (null when absent).
+
 ## 0.26.3
 
 ### Patch Changes
