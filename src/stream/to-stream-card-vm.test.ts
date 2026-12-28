@@ -859,6 +859,16 @@ describe('toStreamCardVM — userinput feedback context', () => {
     expect(vm.context).toBeUndefined();
   });
 
+  it('trims the title and drops a url that is not http(s)', () => {
+    expect(toStreamCardVM(discussion({ contextTitle: '  OpenCode ' })).context).toEqual({
+      title: 'OpenCode',
+    });
+    for (const contextUrl of [SPACE_URI, 'javascript:alert(1)', 'data:text/html,x', '  ']) {
+      const vm = toStreamCardVM(discussion({ contextTitle: 'OpenCode', contextUrl }));
+      expect(vm.context).toEqual({ title: 'OpenCode' });
+    }
+  });
+
   it('gives a reply both the replied-to discussion and the space it lives in', () => {
     const vm = toStreamCardVM(
       bskyPost({

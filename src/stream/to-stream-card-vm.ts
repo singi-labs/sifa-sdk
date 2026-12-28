@@ -1063,12 +1063,15 @@ function withResolvedSubjectMeta(
 /**
  * The api-resolved container the record belongs to (the userinput space a
  * feedback discussion or reply was filed in), as the VM's `context`. A title
- * is required: a bare url names nothing. Blank titles count as absent.
+ * is required: a bare url names nothing. Blank titles count as absent; a
+ * non-http(s) url is dropped.
  */
 function resolvedContext(item: ActivityItem): StreamCardContext | undefined {
-  const title = nonBlankString(item.contextTitle);
+  const title = nonBlankString(item.contextTitle)?.trim();
   if (!title) return undefined;
-  const url = nonBlankString(item.contextUrl);
+  // The url is rendered as an anchor, so only http(s) passes: an at-uri or a
+  // script scheme forwarded from someone else's record must not become a link.
+  const url = httpUrl(item.contextUrl?.trim());
   return url ? { title, url } : { title };
 }
 
