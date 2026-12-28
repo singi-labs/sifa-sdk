@@ -53,7 +53,11 @@ export {
   orgFoundedSchema,
   type OrgProfileWriteInput,
 } from './org-profile.js';
-export { OrgClaimRequestSchema, type OrgClaimRequestInput } from './org-claim.js';
+export {
+  ORG_CLAIM_ENTITY_REFS_MAX,
+  OrgClaimRequestSchema,
+  type OrgClaimRequestInput,
+} from './org-claim.js';
 export {
   OrgProfileUpdateRequestSchema,
   type OrgProfileUpdateRequestInput,

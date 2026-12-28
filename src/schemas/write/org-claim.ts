@@ -43,10 +43,18 @@ const orgIndustrySchema = z.object({
 });
 
 /**
+ * Sifa's own cap on the claim wizard's entity refs. Each ref costs sifa-api a
+ * database resolution, so the body is bounded; the route enforces the same
+ * number. This is the wizard's output, not a round-trip of another app's record.
+ */
+export const ORG_CLAIM_ENTITY_REFS_MAX = 20;
+
+/**
  * Body accepted by `POST /api/org/claim` (the org claim wizard finalize).
  *
  * Same body as `claimBodySchema` in sifa-api `src/routes/org-claim.ts`; the
- * array caps there follow this schema (sifa-workspace#833 step 3). Holds the
+ * array caps there follow this schema (sifa-workspace#833 step 3), with
+ * `entityRefs` the one list Sifa caps itself (ORG_CLAIM_ENTITY_REFS_MAX). Holds the
  * editable profile fields plus `entityRefs` (at least one -- a claim without a
  * binding renders but aggregates nothing) and the `authorityAck` checkbox
  * (`literal(true)` -- the logged "I am authorized to represent this org"
@@ -60,7 +68,7 @@ export const OrgClaimRequestSchema = z.object({
   description: orgDescriptionField.optional(),
   website: z.string().max(2048).optional(),
   contact: z.string().max(320).optional(),
-  entityRefs: z.array(z.string().min(1).max(2048)).min(1).max(LEXICON_ARRAY_CAPS.default),
+  entityRefs: z.array(z.string().min(1).max(2048)).min(1).max(ORG_CLAIM_ENTITY_REFS_MAX),
   addresses: z.array(orgAddressSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   companySize: z.string().max(64).optional(),
   companyType: z.string().max(64).optional(),
