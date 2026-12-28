@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { BlobRefSchema } from './blob-ref.js';
+import { mediaArraySchema } from './media.js';
 import {
   datetimeSchema,
   externalRecordRefSchema,
@@ -54,6 +55,10 @@ export const ProfilePresentationRecordSchema = z.object({
   writeupRef: externalRecordRefSchema.optional(),
   // Optional uploaded cover image for the talk page.
   coverImage: BlobRefSchema.optional(),
+  // Media for the content of the talk, typically the slides as a PDF document
+  // plus images. A recording of one occasion belongs on that delivery.
+  // coverImage stays the hero and OpenGraph image. Open union, no cap.
+  media: mediaArraySchema.optional(),
   isPrimary: z.boolean().optional(),
   createdAt: datetimeSchema,
 });
