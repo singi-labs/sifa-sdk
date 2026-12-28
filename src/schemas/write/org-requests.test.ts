@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { OrgClaimRequestSchema } from './org-claim.js';
+import { ORG_CLAIM_ENTITY_REFS_MAX, OrgClaimRequestSchema } from './org-claim.js';
 import {
   OrgDomainChallengeRequestSchema,
   OrgDomainVerifyRequestSchema,
@@ -30,6 +30,29 @@ describe('OrgClaimRequestSchema', () => {
     expect(OrgClaimRequestSchema.safeParse({ name: 'Acme', entityRefs: ['q'] }).success).toBe(
       false,
     );
+  });
+
+  // The claim wizard's entity refs each cost sifa-api a database resolution, so
+  // this list keeps Sifa's own cap; the route enforces the same 20.
+  it('caps entityRefs at ORG_CLAIM_ENTITY_REFS_MAX, matching the sifa-api claim route', () => {
+    const refs = (n: number) => Array.from({ length: n }, (_, i) => `https://ror.org/${i}`);
+    const body = (n: number) => ({ name: 'Acme', entityRefs: refs(n), authorityAck: true });
+    expect(OrgClaimRequestSchema.safeParse(body(ORG_CLAIM_ENTITY_REFS_MAX)).success).toBe(true);
+    expect(OrgClaimRequestSchema.safeParse(body(ORG_CLAIM_ENTITY_REFS_MAX + 1)).success).toBe(
+      false,
+    );
+  });
+
+  it('keeps the lexicon cap on the other claim arrays', () => {
+    const addresses = Array.from({ length: 500 }, () => ({ locality: 'Utrecht', country: 'NL' }));
+    expect(
+      OrgClaimRequestSchema.safeParse({
+        name: 'Acme',
+        entityRefs: ['q'],
+        authorityAck: true,
+        addresses,
+      }).success,
+    ).toBe(true);
   });
 
   it('requires at least one entityRef', () => {
