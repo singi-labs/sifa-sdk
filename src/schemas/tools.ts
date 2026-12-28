@@ -99,6 +99,9 @@ export const MyToolSchema = z.object({
   contexts: z.array(z.string()),
   thingId: z.string().nullable(),
   resolveState: z.string(),
+  // Only when the resolution matches the item's current version; null on older API builds.
+  iconPath: z.string().nullable().default(null),
+  productUrl: z.string().nullable().default(null),
   links: z.array(ToolLinkTargetSchema.extend({ collection: z.string() })),
 });
 export type MyTool = z.infer<typeof MyToolSchema>;

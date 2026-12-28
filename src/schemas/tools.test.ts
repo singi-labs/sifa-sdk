@@ -130,6 +130,30 @@ describe('response schemas', () => {
     expect(MyToolsResponseSchema.parse({ items: [item] }).items[0]?.links).toHaveLength(1);
   });
 
+  it('keeps icon path and product url on my tools, null when absent', () => {
+    const base = {
+      rkey: '3k1',
+      name: 'Figma',
+      url: null,
+      kind: 'software',
+      status: 'using',
+      contexts: [],
+      thingId: 'abc',
+      resolveState: 'resolved',
+      links: [],
+    };
+    const withIcon = MyToolsResponseSchema.parse({
+      items: [
+        { ...base, iconPath: '/api/tools/icon/abc?v=1', productUrl: 'https://uses.at/t/abc' },
+      ],
+    }).items[0];
+    expect(withIcon?.iconPath).toBe('/api/tools/icon/abc?v=1');
+    expect(withIcon?.productUrl).toBe('https://uses.at/t/abc');
+    const older = MyToolsResponseSchema.parse({ items: [base] }).items[0];
+    expect(older?.iconPath).toBeNull();
+    expect(older?.productUrl).toBeNull();
+  });
+
   it('parses suggestions', () => {
     expect(ToolSuggestionsResponseSchema.parse({ suggestions: [ref] }).suggestions).toHaveLength(1);
   });
