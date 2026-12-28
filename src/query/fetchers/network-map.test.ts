@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { type SifaApiConfig } from '../client.js';
 import {
   checkNetworkMapJobStatus,
+  deleteNetworkMapGroupName,
+  fetchNetworkMapGroupNames,
+  saveNetworkMapGroupName,
   fetchNetworkMap,
   initiateNetworkMapGeneration,
   isNetworkMapResponse,
@@ -135,5 +138,62 @@ describe('fetchNetworkMap', () => {
     expect(url).toBe('https://api.example/api/network-map');
     expect(init.credentials).toBe('include');
     expect(init.cache).toBe('no-store');
+  });
+});
+
+describe('network map group names', () => {
+  it('fetches the saved names for the current map', async () => {
+    const fetchImpl = jsonFetch({ names: { '0': 'Open web', '9': 'Accessibility' } });
+    const names = await fetchNetworkMapGroupNames({ ...baseConfig, fetch: fetchImpl });
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/group-names');
+    expect(init.credentials).toBe('include');
+    expect(init.cache).toBe('no-store');
+    expect(names).toEqual({ '0': 'Open web', '9': 'Accessibility' });
+  });
+
+  it('saves a name with PUT and returns the re-matched names', async () => {
+    const fetchImpl = jsonFetch({ names: { '3': 'Dutch a11y' } });
+    const result = await saveNetworkMapGroupName(
+      { ...baseConfig, fetch: fetchImpl },
+      3,
+      'Dutch a11y',
+      '2027-01-04T01:34:39.000Z',
+    );
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/group-names/3');
+    expect(init.method).toBe('PUT');
+    expect(init.credentials).toBe('include');
+    expect(JSON.parse(init.body as string)).toEqual({
+      name: 'Dutch a11y',
+      generatedAt: '2027-01-04T01:34:39.000Z',
+    });
+    expect(result).toEqual({ success: true, names: { '3': 'Dutch a11y' } });
+  });
+
+  it('deletes a name with DELETE', async () => {
+    const fetchImpl = jsonFetch({ names: {} });
+    const result = await deleteNetworkMapGroupName(
+      { ...baseConfig, fetch: fetchImpl },
+      3,
+      '2027-01-04T01:34:39.000Z',
+    );
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe(
+      'https://api.example/api/network-map/group-names/3?generatedAt=2027-01-04T01%3A34%3A39.000Z',
+    );
+    expect(init.method).toBe('DELETE');
+    expect(result).toEqual({ success: true, names: {} });
+  });
+
+  it('reports a failed save without throwing', async () => {
+    const fetchImpl = jsonFetch({ error: 'not_found' }, 404);
+    const result = await saveNetworkMapGroupName(
+      { ...baseConfig, fetch: fetchImpl },
+      99,
+      'Gone',
+      '2027-01-04T01:34:39.000Z',
+    );
+    expect(result.success).toBe(false);
   });
 });

@@ -1,4 +1,11 @@
-import { apiFetch, apiFetchOrNull, type ApiFetchOptions, type SifaApiConfig } from '../client.js';
+import {
+  apiFetch,
+  apiFetchOrNull,
+  apiWrite,
+  type ApiFetchOptions,
+  type SifaApiConfig,
+  type WriteResult,
+} from '../client.js';
 
 /**
  * A person in the viewer's network map. Positions and groups are computed
@@ -148,4 +155,60 @@ export async function fetchNetworkMap(
     cache: 'no-store',
     ...options,
   });
+}
+
+/** Custom group names for the viewer's current map, keyed by group id. */
+export type NetworkMapGroupNames = Record<string, string>;
+
+/**
+ * Fetch the custom names the viewer gave groups on their current map. The
+ * server re-matches saved names to the current groups by member overlap, so
+ * names survive a regenerate while the group stays recognisable.
+ */
+export async function fetchNetworkMapGroupNames(
+  config: SifaApiConfig,
+  options: ApiFetchOptions = {},
+): Promise<NetworkMapGroupNames> {
+  const data = await apiFetch<{ names: NetworkMapGroupNames }>(
+    config,
+    '/api/network-map/group-names',
+    { credentials: 'include', cache: 'no-store', ...options },
+  );
+  return data.names;
+}
+
+/**
+ * Save (or replace) the custom name of a group on the viewer's current map.
+ * `generatedAt` is the map the user is looking at; the server refuses the
+ * change (`map_changed`) if a newer map replaced it, because group ids differ.
+ */
+export async function saveNetworkMapGroupName(
+  config: SifaApiConfig,
+  groupId: number,
+  name: string,
+  generatedAt: string,
+  options: Omit<ApiFetchOptions, 'method'> = {},
+): Promise<WriteResult<{ names?: NetworkMapGroupNames }>> {
+  return apiWrite<{ names?: NetworkMapGroupNames }>(
+    config,
+    `/api/network-map/group-names/${groupId}`,
+    'PUT',
+    { ...options, body: { name, generatedAt } },
+  );
+}
+
+/** Remove the custom name of a group on the viewer's current map (see `saveNetworkMapGroupName`). */
+export async function deleteNetworkMapGroupName(
+  config: SifaApiConfig,
+  groupId: number,
+  generatedAt: string,
+  options: Omit<ApiFetchOptions, 'method'> = {},
+): Promise<WriteResult<{ names?: NetworkMapGroupNames }>> {
+  const query = new URLSearchParams({ generatedAt }).toString();
+  return apiWrite<{ names?: NetworkMapGroupNames }>(
+    config,
+    `/api/network-map/group-names/${groupId}?${query}`,
+    'DELETE',
+    options,
+  );
 }

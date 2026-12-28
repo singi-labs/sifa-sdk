@@ -447,12 +447,16 @@ export {
 } from './fetchers/repo-inventory.js';
 export {
   checkNetworkMapJobStatus,
+  deleteNetworkMapGroupName,
   fetchNetworkMap,
+  fetchNetworkMapGroupNames,
   initiateNetworkMapGeneration,
   isNetworkMapResponse,
+  saveNetworkMapGroupName,
   type NetworkMapEdge,
   type NetworkMapGenerationJob,
   type NetworkMapGroup,
+  type NetworkMapGroupNames,
   type NetworkMapNode,
   type NetworkMapPendingJob,
   type NetworkMapResponse,
