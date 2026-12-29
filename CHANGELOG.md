@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.20
+
+### Patch Changes
+
+- ec1df59: Add a follow-sources taxonomy module that centralises the follow graphs Sifa reads, with derived network map graphs.
+
 ## 0.26.19
 
 ### Patch Changes
