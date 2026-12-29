@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { LEXICON_ARRAY_CAPS } from '../shared.js';
+
 import {
   CertificationWriteSchema,
   CourseWriteSchema,
@@ -257,6 +259,22 @@ describe('PublicationWriteSchema authors', () => {
   // schema stripped every co-author and the write endpoint persisted a
   // publication with none. Assert survival, not just acceptance -- parsing
   // succeeded before too, silently and with the field gone.
+  it('accepts 6,000 co-authors and rejects 6,001 (LEXICON_ARRAY_CAPS.authors)', () => {
+    const authors = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `Author ${i}` }));
+    expect(
+      PublicationWriteSchema.safeParse({
+        title: 'A paper',
+        authors: authors(LEXICON_ARRAY_CAPS.authors),
+      }).success,
+    ).toBe(true);
+    expect(
+      PublicationWriteSchema.safeParse({
+        title: 'A paper',
+        authors: authors(LEXICON_ARRAY_CAPS.authors + 1),
+      }).success,
+    ).toBe(false);
+  });
+
   it('keeps a name-only co-author', () => {
     const parsed = PublicationWriteSchema.safeParse({
       title: 'A paper',
@@ -292,13 +310,6 @@ describe('PublicationWriteSchema authors', () => {
         authors: [{ name: 'A. Example', did: 'alice.example.com' }],
       }).success,
     ).toBe(false);
-  });
-
-  it('rejects more than 10,000 co-authors', () => {
-    const many = Array.from({ length: 10_001 }, (_, i) => ({ name: `Author ${i}` }));
-    expect(PublicationWriteSchema.safeParse({ title: 'A paper', authors: many }).success).toBe(
-      false,
-    );
   });
 });
 
