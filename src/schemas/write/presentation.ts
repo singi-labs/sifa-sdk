@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { LEXICON_ARRAY_CAPS } from '../shared.js';
 
 import { BlobRefSchema } from '../blob-ref.js';
+import { MediaItemSchema } from '../media.js';
 import { externalRecordRefSchema, presentationLinkSchema } from './shared.js';
 
 /**
@@ -27,6 +28,12 @@ export const PresentationWriteSchema = z.object({
     .optional(),
   intendedAudiences: z.array(z.string().max(1000)).max(LEXICON_ARRAY_CAPS.default).optional(),
   links: z.array(presentationLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
+  /**
+   * Slides (PDF) and images in display order (sifa-workspace#832); `coverImage`
+   * stays the hero. Items reuse the read schemas, so a save keeps what another
+   * app wrote. `null` clears: the API keeps the stored value when omitted.
+   */
+  media: z.array(MediaItemSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
   writeupRef: externalRecordRefSchema.optional(),
   coverImage: BlobRefSchema.nullable().optional(),
 });

@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+import { MediaItemSchema } from '../media.js';
 import { LEXICON_ARRAY_CAPS, skillRefSchema } from '../shared.js';
 
 import {
+  artifactLinkSchema,
   externalRecordRefSchema,
   optionalUrl,
   partialDateFieldSchema,
@@ -48,6 +50,16 @@ export const ProjectWriteSchema = z.object({
   endedAt: partialDateFieldSchema,
   skills: z.array(skillRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
   tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
+  /**
+   * Uploaded media in display order; the first image is featured
+   * (sifa-workspace#832). Items reuse the read schemas, so every item another
+   * app wrote survives a Sifa save, unknown `$type` included. Sifa's editor
+   * limits how many a person adds; this cap is the lexicon-side safety bound.
+   * `null` clears: the API keeps the stored value when the field is omitted.
+   */
+  media: z.array(MediaItemSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
+  /** Externally hosted artifacts (`id.sifa.defs#artifactLink`). `null` clears. */
+  links: z.array(artifactLinkSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
 });
 
 export type ProjectWriteInput = z.infer<typeof ProjectWriteSchema>;
