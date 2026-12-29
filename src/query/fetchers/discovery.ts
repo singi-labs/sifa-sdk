@@ -20,6 +20,7 @@ export interface SuggestionProfile {
   displayName?: string;
   headline?: string;
   avatarUrl?: string;
+  /** A {@link FollowSourceId}; a newer API can send an id this SDK version does not know. */
   source: string;
   dismissed: boolean;
   blueskyVerified?: boolean;

@@ -15,6 +15,7 @@ export interface FollowProfile {
   displayName?: string;
   headline?: string;
   avatarUrl?: string;
+  /** A {@link FollowSourceId}; a newer API can send an id this SDK version does not know. */
   source: string;
   claimed: boolean;
   followedAt: string;

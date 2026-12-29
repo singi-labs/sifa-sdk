@@ -181,6 +181,25 @@ export {
   type VerificationSource,
 } from './verification-providers.js';
 export {
+  FOLLOW_SOURCES,
+  FOLLOW_SOURCE_IDS,
+  IMPORTED_FOLLOW_SOURCE_IDS,
+  NETWORK_MAP_GRAPHS,
+  followSourceLabel,
+  getFollowSource,
+  isFollowSourceId,
+  isNetworkMapGraph,
+  type FollowIngest,
+  type FollowRelation,
+  type FollowSource,
+  type FollowSourceCollection,
+  type FollowSourceDefinition,
+  type FollowSourceId,
+  type FollowSourceMap,
+  type FollowSubjectFrom,
+  type NetworkMapGraph,
+} from './follow-sources.js';
+export {
   INVESTMENT_ROLE_OPTIONS,
   INVESTMENT_ROLE_LABELS,
   INVESTMENT_STAGE_OPTIONS,

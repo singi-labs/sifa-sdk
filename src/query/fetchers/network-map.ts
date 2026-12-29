@@ -6,12 +6,10 @@ import {
   type SifaApiConfig,
   type WriteResult,
 } from '../client.js';
+import type { NetworkMapGraph } from '../../taxonomy/follow-sources.js';
 
-/** Follow graphs a network map can be built from. The API default is `sifa`. */
-export const NETWORK_MAP_GRAPHS = ['sifa', 'bluesky', 'tangled'] as const;
-
-/** One of {@link NETWORK_MAP_GRAPHS}. */
-export type NetworkMapGraph = (typeof NETWORK_MAP_GRAPHS)[number];
+// Derived from the follow sources registry; re-exported where they always lived.
+export { NETWORK_MAP_GRAPHS, type NetworkMapGraph } from '../../taxonomy/follow-sources.js';
 
 /**
  * A person in the viewer's network map. Positions and groups are computed
