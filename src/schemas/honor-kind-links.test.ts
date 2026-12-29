@@ -51,12 +51,12 @@ describe('HonorWriteSchema kind and links', () => {
     ).toBe(true);
   });
 
-  it('rejects an empty kind, a non-http link, and 51 links', () => {
+  it('rejects an empty kind, a non-http link, and 501 links', () => {
     expect(HonorWriteSchema.safeParse({ ...write, kind: '' }).success).toBe(false);
     expect(
       HonorWriteSchema.safeParse({ ...write, links: [{ url: 'javascript:alert(1)' }] }).success,
     ).toBe(false);
-    expect(HonorWriteSchema.safeParse({ ...write, links: links(50) }).success).toBe(true);
-    expect(HonorWriteSchema.safeParse({ ...write, links: links(51) }).success).toBe(false);
+    expect(HonorWriteSchema.safeParse({ ...write, links: links(500) }).success).toBe(true);
+    expect(HonorWriteSchema.safeParse({ ...write, links: links(501) }).success).toBe(false);
   });
 });

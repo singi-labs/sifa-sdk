@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { LEXICON_ARRAY_CAPS } from '../shared.js';
+
 import { normalizeDoi } from '../../format/doi.js';
 import { optionalUrl, partialDateFieldSchema } from './shared.js';
 
@@ -52,8 +54,11 @@ export const PublicationWriteSchema = z.object({
   // and the editor all existed, and nothing joined them. An object schema
   // drops unknown keys silently, so the editor reported success and wrote
   // nothing.
-  authors: z.array(publicationAuthorWriteSchema).max(50).optional(),
-  relatedIdentifiers: z.array(relatedIdentifierWriteSchema).max(20).optional(),
+  authors: z.array(publicationAuthorWriteSchema).max(LEXICON_ARRAY_CAPS.authors).optional(),
+  relatedIdentifiers: z
+    .array(relatedIdentifierWriteSchema)
+    .max(LEXICON_ARRAY_CAPS.default)
+    .optional(),
   doi: z
     .string()
     .max(256)

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { skillRefSchema } from '../shared.js';
+import { LEXICON_ARRAY_CAPS, skillRefSchema } from '../shared.js';
 
 import {
   externalRecordRefSchema,
@@ -37,17 +37,17 @@ export const ProjectWriteSchema = z.object({
   role: z.string().max(256).nullable().optional(),
   description: z.string().max(50000).nullable().optional(),
   url: optionalUrl(),
-  members: z.array(projectMemberWriteSchema).max(50).optional(),
+  members: z.array(projectMemberWriteSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   /** The canonical project.self this entry corresponds to. Composition, not peer sameness. */
   projectRef: externalRecordRefSchema.optional(),
   /** The same project as recorded on another person's profile. */
   sameAs: externalRecordRefSchema.optional(),
   /** Calendar events this project organized or hosted. An empty list clears them. */
-  events: z.array(projectEventWriteSchema).max(200).optional(),
+  events: z.array(projectEventWriteSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   startedAt: partialDateFieldSchema,
   endedAt: partialDateFieldSchema,
-  skills: z.array(skillRefSchema).max(50).nullable().optional(),
-  tools: z.array(toolRefSchema).max(50).nullable().optional(),
+  skills: z.array(skillRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
+  tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
 });
 
 export type ProjectWriteInput = z.infer<typeof ProjectWriteSchema>;

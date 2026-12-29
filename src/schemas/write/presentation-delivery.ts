@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { didSchema, LEXICON_ARRAY_CAPS } from '../shared.js';
+
 import {
   externalRecordRefSchema,
   isValidPartialDate,
@@ -37,12 +39,9 @@ export const PresentationDeliveryWriteSchema = z.object({
   address: writeLocationSchema,
   mode: z.string().max(256).nullable().optional(),
   status: z.string().max(256).nullable().optional(),
-  links: z.array(presentationLinkSchema).max(20).optional(),
+  links: z.array(presentationLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   eventRef: externalRecordRefSchema.optional(),
-  coSpeakers: z
-    .array(z.string().regex(/^did:[a-z]+:[^\s]+$/, 'must be a DID'))
-    .max(20)
-    .optional(),
+  coSpeakers: z.array(didSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
 });
 
 export type PresentationDeliveryWriteInput = z.infer<typeof PresentationDeliveryWriteSchema>;

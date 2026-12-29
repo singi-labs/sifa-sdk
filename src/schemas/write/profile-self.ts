@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
-import { RPG_AVATAR_SOURCE } from '../../rpg/avatar.js';
 import {
+  languageTagSchema,
+  LEXICON_ARRAY_CAPS,
   profileAboutSchema,
   profileDisplayNameSchema,
   profileHeadlineSchema,
@@ -9,6 +10,8 @@ import {
   profileNameSchema,
   profilePronounsSchema,
 } from '../shared.js';
+
+import { RPG_AVATAR_SOURCE } from '../../rpg/avatar.js';
 import { writeLocationSchema } from './shared.js';
 
 /**
@@ -41,14 +44,14 @@ export const ProfileSelfWriteSchema = z
           domain: z.string().max(100).optional(),
         }),
       )
-      .max(10)
+      .max(LEXICON_ARRAY_CAPS.default)
       .optional(),
     location: writeLocationSchema,
     openTo: z.array(z.string()).max(10).optional(),
-    preferredWorkplace: z.array(z.string()).max(5).optional(),
+    preferredWorkplace: z.array(z.string()).max(LEXICON_ARRAY_CAPS.preferredWorkplace).optional(),
     availableFromUtc: z.number().int().min(0).max(23).optional(),
     availableToUtc: z.number().int().min(0).max(23).optional(),
-    langs: z.array(z.string()).max(3).optional(),
+    langs: z.array(languageTagSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
     discoverable: z.boolean().optional(),
     /**
      * `actor.rpg.sprite` uses the user's rpg.actor character as their avatar;

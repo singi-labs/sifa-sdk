@@ -82,6 +82,8 @@ export const LEXICON_ARRAY_CAPS = {
   default: 500,
   /** Publication authors: large research collaborations run into the hundreds. */
   authors: 10_000,
+  /** `self.preferredWorkplace`: one entry per known workplace value. */
+  preferredWorkplace: 6,
 } as const;
 
 function profileText(limit: { readonly graphemes: number; readonly bytes: number }) {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { maxGraphemes } from '../shared.js';
+import { LEXICON_ARRAY_CAPS, maxGraphemes } from '../shared.js';
 
 import { toolRefSchema } from './shared.js';
 
@@ -15,7 +15,7 @@ export const SkillWriteSchema = z.object({
     (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
     z.string().refine(maxGraphemes(64)).max(640).optional(),
   ),
-  tools: z.array(toolRefSchema).max(50).nullable().optional(),
+  tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
   /**
    * Where the owner uses the skill: `id.sifa.defs#contextProfessional`,
    * `id.sifa.defs#contextPersonal`, or both. Open set, so other tokens pass.
