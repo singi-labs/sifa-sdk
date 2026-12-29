@@ -80,8 +80,13 @@ export const PROFILE_TEXT_LIMITS = {
 export const LEXICON_ARRAY_CAPS = {
   /** Links, members, skills, tools and every other open list. */
   default: 500,
-  /** Publication authors: large research collaborations run into the hundreds. */
-  authors: 10_000,
+  /**
+   * Publication authors. A heuristic, not a size bound: the largest known
+   * author list is 5,154 (ATLAS and CMS, 2015), and 6,000 of them fit the
+   * one-block record limit of about 1 MiB at realistic name lengths. The PDS
+   * enforces the byte size.
+   */
+  authors: 6_000,
   /** `self.preferredWorkplace`: one entry per known workplace value. */
   preferredWorkplace: 6,
 } as const;
