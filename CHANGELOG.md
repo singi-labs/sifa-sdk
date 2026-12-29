@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.18
+
+### Patch Changes
+
+- 84a0186: Add Atmosynth to the app category map, activity tiers and URL patterns.
+
 ## 0.26.17
 
 ### Patch Changes
