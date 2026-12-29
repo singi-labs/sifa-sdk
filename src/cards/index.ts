@@ -12,6 +12,9 @@ export { ACTIVITY_VISIBILITY_RULES, isVisibleActivityItem } from './visibility.j
 export {
   ADULT_CONTENT_LABELS,
   hasAdultContent,
+  isAdultContentLabel,
+  normalizeLabel,
   type ActivityLabel,
   type AdultContentLabel,
+  type LabelLike,
 } from './adult-content.js';

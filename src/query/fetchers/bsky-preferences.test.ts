@@ -73,3 +73,32 @@ describe('shouldGateAdultMedia', () => {
     expect(shouldGateAdultMedia([{ val: 'spam' }], emptyPrefs, true)).toBe(false);
   });
 });
+
+// singi-labs/sifa-workspace#832: record self-label values share the gate.
+describe('shouldGateAdultMedia with record self-label values', () => {
+  it('hides every adult label for an anonymous viewer', () => {
+    for (const val of ADULT_CONTENT_LABELS) {
+      expect(shouldGateAdultMedia([val], null, false)).toBe(true);
+    }
+  });
+
+  it('follows the viewer preference like a Bluesky label object does', () => {
+    const prefs = {
+      porn: 'hide',
+      sexual: 'warn',
+      nudity: 'ignore',
+      'graphic-media': 'warn',
+    } as const;
+    expect(shouldGateAdultMedia(['nudity'], prefs, true)).toBe(false);
+    expect(shouldGateAdultMedia(['sexual'], prefs, true)).toBe(true);
+    expect(shouldGateAdultMedia(['nudity'], prefs, true)).toBe(
+      shouldGateAdultMedia([{ val: 'nudity' }], prefs, true),
+    );
+  });
+
+  it('ignores labels outside the adult set and empty lists', () => {
+    expect(shouldGateAdultMedia(['!no-unauthenticated'], null, false)).toBe(false);
+    expect(shouldGateAdultMedia([], null, false)).toBe(false);
+    expect(shouldGateAdultMedia(undefined, null, false)).toBe(false);
+  });
+});

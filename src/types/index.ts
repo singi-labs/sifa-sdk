@@ -383,6 +383,15 @@ export interface ProfileProject {
   links?: InvolvementLinkView[];
   /** Blob media served through the AppView proxy, in record order; the first image is featured. */
   media?: MediaView[];
+  /**
+   * The record's self-label values (`nudity`, `graphic-media`, `porn`, ...), as
+   * written, once sifa-api serves them (singi-labs/sifa-workspace#832).
+   * Gate with `shouldGateAdultMedia(labels, prefs, isAuthenticated)` (one
+   * boolean) or `effectiveContentVisibility` (blur versus hide per label), so
+   * the gallery follows the viewer's content preferences like Bluesky cards
+   * do. Absent when the record carries none.
+   */
+  labels?: string[];
   hidden?: boolean;
   /** User-flagged primary project, surfaced in the Highlights block. Ongoing only. */
   primary?: boolean;

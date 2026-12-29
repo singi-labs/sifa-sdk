@@ -573,6 +573,21 @@ describe('associatedMedia from record media', () => {
     ]);
   });
 
+  it('keeps media of an adult-labelled project out of the public JSON-LD', () => {
+    const ld = buildProjectJsonLd(
+      { rkey: 'p1', name: 'Figure studies', media: [image, video], labels: ['nudity'] },
+      author,
+      { baseUrl: 'https://sifa.id' },
+    ) as Record<string, unknown>;
+    expect(ld).not.toHaveProperty('associatedMedia');
+    const unlabelled = buildProjectJsonLd(
+      { rkey: 'p1', name: 'Figure studies', media: [image], labels: ['!no-unauthenticated'] },
+      author,
+      { baseUrl: 'https://sifa.id' },
+    ) as Record<string, unknown>;
+    expect(unlabelled).toHaveProperty('associatedMedia');
+  });
+
   it('names a document only from its caption, never from the alt text', () => {
     const { caption: _c, ...noCaption } = slides;
     const ld = buildProjectJsonLd({ rkey: 'p1', name: 'Pavilion', media: [noCaption] }, author, {

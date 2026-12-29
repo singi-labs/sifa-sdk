@@ -113,6 +113,8 @@ export interface ProjectView {
   links?: InvolvementLinkView[];
   /** Blob media served through the AppView proxy, in record order; the first image is featured. */
   media?: MediaView[];
+  /** The record's self-label values, as written; gate with `shouldGateAdultMedia` or `effectiveContentVisibility`. */
+  labels?: string[];
   primary?: boolean;
 }
 
