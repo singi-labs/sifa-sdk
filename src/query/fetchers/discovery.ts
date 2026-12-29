@@ -1,5 +1,6 @@
 import type { AccountVerification } from '../../taxonomy/verification-providers.js';
 import { encodeIdentifier, apiFetch, type ApiFetchOptions, type SifaApiConfig } from '../client.js';
+import type { FollowSourceId } from '../../taxonomy/follow-sources.js';
 
 /** Lightweight profile representation used by discovery endpoints. */
 export interface SimilarProfile {
@@ -20,6 +21,7 @@ export interface SuggestionProfile {
   displayName?: string;
   headline?: string;
   avatarUrl?: string;
+  /** A {@link FollowSourceId}; a newer API can send an id this SDK version does not know. */
   source: string;
   dismissed: boolean;
   blueskyVerified?: boolean;
@@ -88,7 +90,7 @@ export async function fetchSimilarProfiles(
 }
 
 export interface FetchSuggestionsOptions extends ApiFetchOptions {
-  source?: string;
+  source?: FollowSourceId;
   includeDismissed?: boolean;
   cursor?: string;
   limit?: number;
