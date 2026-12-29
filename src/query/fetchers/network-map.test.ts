@@ -104,6 +104,32 @@ describe('initiateNetworkMapGeneration', () => {
     expect(init.credentials).toBe('include');
   });
 
+  it.each([
+    ['a caller body', { body: { force: true } }, { force: true }],
+    [
+      'a caller body plus graph',
+      { body: { force: true }, graph: 'bluesky' as const },
+      { force: true, graph: 'bluesky' },
+    ],
+    [
+      'an undefined caller body plus graph',
+      { body: undefined, graph: 'bluesky' as const },
+      { graph: 'bluesky' },
+    ],
+  ])('sends the merged JSON body for %s', async (_label, options, expected) => {
+    const fetchImpl = jsonFetch({ jobId: 'job-1', status: 'pending' });
+    await initiateNetworkMapGeneration({ ...baseConfig, fetch: fetchImpl }, options);
+    const [, init] = getCall(fetchImpl);
+    expect(JSON.parse(init.body as string)).toEqual(expected);
+  });
+
+  it('sends no body without options', async () => {
+    const fetchImpl = jsonFetch({ jobId: 'job-1', status: 'pending' });
+    await initiateNetworkMapGeneration({ ...baseConfig, fetch: fetchImpl }, { body: undefined });
+    const [, init] = getCall(fetchImpl);
+    expect(init.body).toBeUndefined();
+  });
+
   it('returns a pending job payload', async () => {
     const fetchImpl = jsonFetch({ jobId: 'job-1', status: 'pending' });
     const result = await initiateNetworkMapGeneration({ ...baseConfig, fetch: fetchImpl });

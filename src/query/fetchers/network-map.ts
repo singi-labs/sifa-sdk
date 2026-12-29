@@ -151,16 +151,19 @@ export async function initiateNetworkMapGeneration(
   config: SifaApiConfig,
   options: InitiateNetworkMapOptions = {},
 ): Promise<NetworkMapPendingJob | NetworkMapResponse> {
-  const { force, graph, ...fetchOptions } = options;
+  const { force, graph, body, ...fetchOptions } = options;
+  // Older callers pass `{ body: { force } }`; merge it so `graph` is never dropped.
+  const callerBody = typeof body === 'object' && body !== null ? body : {};
   const payload = {
+    ...callerBody,
     ...(force !== undefined ? { force } : {}),
     ...(graph !== undefined ? { graph } : {}),
   };
   return apiFetch<NetworkMapPendingJob | NetworkMapResponse>(config, '/api/network-map/generate', {
     method: 'POST',
     credentials: 'include',
-    ...(Object.keys(payload).length > 0 ? { body: payload } : {}),
     ...fetchOptions,
+    ...(Object.keys(payload).length > 0 ? { body: payload } : {}),
   });
 }
 
@@ -187,8 +190,8 @@ function graphQuery(graph: NetworkMapGraph | undefined): string {
   return graph === undefined ? '' : `?${new URLSearchParams({ graph }).toString()}`;
 }
 
-/** Options for the group-name fetchers. */
-export interface NetworkMapGroupNamesOptions extends ApiFetchOptions {
+/** Options for the network map and group-name fetchers. */
+export interface NetworkMapGraphOptions extends ApiFetchOptions {
   /** Follow graph the map belongs to. The API default is `sifa`. */
   graph?: NetworkMapGraph;
 }
@@ -199,7 +202,7 @@ export interface NetworkMapGroupNamesOptions extends ApiFetchOptions {
  */
 export async function fetchNetworkMap(
   config: SifaApiConfig,
-  options: NetworkMapGroupNamesOptions = {},
+  options: NetworkMapGraphOptions = {},
 ): Promise<NetworkMapResponse | null> {
   const { graph, ...fetchOptions } = options;
   return apiFetchOrNull<NetworkMapResponse>(config, `/api/network-map${graphQuery(graph)}`, {
@@ -219,7 +222,7 @@ export type NetworkMapGroupNames = Record<string, string>;
  */
 export async function fetchNetworkMapGroupNames(
   config: SifaApiConfig,
-  options: NetworkMapGroupNamesOptions = {},
+  options: NetworkMapGraphOptions = {},
 ): Promise<NetworkMapGroupNames> {
   const { graph, ...fetchOptions } = options;
   const data = await apiFetch<{ names: NetworkMapGroupNames }>(
@@ -240,7 +243,7 @@ export async function saveNetworkMapGroupName(
   groupId: number,
   name: string,
   generatedAt: string,
-  options: Omit<NetworkMapGroupNamesOptions, 'method'> = {},
+  options: Omit<NetworkMapGraphOptions, 'method'> = {},
 ): Promise<WriteResult<{ names?: NetworkMapGroupNames }>> {
   const { graph, ...writeOptions } = options;
   return apiWrite<{ names?: NetworkMapGroupNames }>(
@@ -256,7 +259,7 @@ export async function deleteNetworkMapGroupName(
   config: SifaApiConfig,
   groupId: number,
   generatedAt: string,
-  options: Omit<NetworkMapGroupNamesOptions, 'method'> = {},
+  options: Omit<NetworkMapGraphOptions, 'method'> = {},
 ): Promise<WriteResult<{ names?: NetworkMapGroupNames }>> {
   const { graph, ...writeOptions } = options;
   const query = new URLSearchParams({ generatedAt, ...(graph !== undefined ? { graph } : {}) });

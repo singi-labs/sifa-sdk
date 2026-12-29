@@ -400,7 +400,7 @@ export {
   type NetworkMapGraphsResponse,
   type NetworkMapGroup,
   type NetworkMapGroupNames,
-  type NetworkMapGroupNamesOptions,
+  type NetworkMapGraphOptions,
   type NetworkMapNode,
   type NetworkMapPendingJob,
   type NetworkMapResponse,
