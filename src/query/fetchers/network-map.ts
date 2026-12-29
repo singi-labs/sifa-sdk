@@ -6,7 +6,6 @@ import {
   type SifaApiConfig,
   type WriteResult,
 } from '../client.js';
-
 import type { NetworkMapGraph } from '../../taxonomy/follow-sources.js';
 
 // Derived from the follow sources registry; re-exported where they always lived.

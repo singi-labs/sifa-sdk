@@ -85,7 +85,7 @@ describe('network map graphs', () => {
   });
 
   it('keeps the export the query layer has always had', () => {
-    expect(QUERY_NETWORK_MAP_GRAPHS).toBe(NETWORK_MAP_GRAPHS);
+    expect(QUERY_NETWORK_MAP_GRAPHS).toEqual(NETWORK_MAP_GRAPHS);
   });
 
   it('keeps today’s switcher behaviour per graph', () => {

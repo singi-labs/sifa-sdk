@@ -8,7 +8,6 @@ import {
 } from '../client.js';
 import type { AccountVerification } from '../../taxonomy/verification-providers.js';
 import type { ActivityFeedResponse } from './activity.js';
-import type { FollowSourceId } from '../../taxonomy/follow-sources.js';
 
 export interface FollowProfile {
   did: string;
@@ -38,7 +37,7 @@ export interface FollowingResponse {
 /** People the authenticated user follows. Empty on error. */
 export async function fetchFollowing(
   config: SifaApiConfig,
-  opts: { source?: FollowSourceId; cursor?: string; limit?: number } & ApiFetchOptions = {},
+  opts: { source?: string; cursor?: string; limit?: number } & ApiFetchOptions = {},
 ): Promise<FollowingResponse> {
   const params = new URLSearchParams();
   if (opts.source) params.set('source', opts.source);

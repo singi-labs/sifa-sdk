@@ -3,9 +3,9 @@
  *
  * Sifa's own follows (`id.sifa.graph.follow`) are the only native follows:
  * they count on profiles and in search. The other sources are imported from
- * the user's PDS and feed suggestions and the network map. Every list of
- * sources in sifa-api and sifa-web derives from this registry, so adding a
- * source is one entry here plus its ingest code.
+ * the user's PDS and feed suggestions and the network map. Lists of sources
+ * in sifa-api and sifa-web are meant to derive from this registry, so that
+ * adding a source is one entry here plus its ingest code.
  *
  * Only public records are read. Data-only: icons and components are consumer
  * concerns; `appId` links a source to the activity app that owns its logo.

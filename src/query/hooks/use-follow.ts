@@ -31,7 +31,6 @@ import {
 } from '../fetchers/follow.js';
 import type { FollowingFeedResponse } from '../fetchers/follow.js';
 import { sifaQueryKeys } from '../keys.js';
-import type { FollowSourceId } from '../../taxonomy/follow-sources.js';
 
 /**
  * Legacy "people I follow" query. Kept as-is for back-compat with sifa-web
@@ -40,7 +39,7 @@ import type { FollowSourceId } from '../../taxonomy/follow-sources.js';
  * {@link useFollowingFeed} (V5 feed).
  */
 export function useFollowing(
-  opts: { source?: FollowSourceId; cursor?: string; limit?: number } = {},
+  opts: { source?: string; cursor?: string; limit?: number } = {},
   options?: Omit<
     UseQueryOptions<
       FollowingResponse,
