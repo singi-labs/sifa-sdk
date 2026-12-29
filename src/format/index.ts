@@ -32,6 +32,7 @@ export {
   BLOB_PROXY_VARIANT_KINDS,
   BLOB_PROXY_VARIANTS,
   blobProxyUrl,
+  parseBlobProxyUrl,
   type BlobProxyVariant,
   type BlobProxyVariantKind,
 } from './blob-proxy-url.js';

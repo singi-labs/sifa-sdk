@@ -34,11 +34,6 @@ const skillRef = () => ({ uri: SKILL_URI });
 const toolRef = () => ({ uri: TOOL_URI });
 const artifactLink = (i: number) => ({ url: `https://example.com/${i}` });
 const presentationLink = (i: number) => ({ uri: `https://example.com/${i}` });
-const mediaImage = (i: number) => ({
-  $type: 'id.sifa.defs#mediaImage',
-  image: { $type: 'blob', ref: { $link: `bafkrei${i}` }, mimeType: 'image/jpeg', size: 1000 },
-  alt: `Image ${i}`,
-});
 
 type Case = {
   schema: { safeParse: (v: unknown) => { success: boolean; error?: { issues: unknown[] } } };
@@ -167,27 +162,6 @@ const cases: Record<string, Case> = {
     field: 'links',
     cap: CAP,
     item: presentationLink,
-  },
-  'presentation.media': {
-    schema: PresentationWriteSchema,
-    base: { title: 'A Talk' },
-    field: 'media',
-    cap: CAP,
-    item: mediaImage,
-  },
-  'project.media': {
-    schema: ProjectWriteSchema,
-    base: { name: 'Project' },
-    field: 'media',
-    cap: CAP,
-    item: mediaImage,
-  },
-  'project.links': {
-    schema: ProjectWriteSchema,
-    base: { name: 'Project' },
-    field: 'links',
-    cap: CAP,
-    item: artifactLink,
   },
   'self.industries': {
     schema: ProfileSelfWriteSchema,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ProfileProjectRecordSchema } from '../profile-project.js';
 import { PresentationWriteSchema, ProjectWriteSchema } from './index.js';
 
 /**
@@ -68,10 +69,48 @@ describe('ProjectWriteSchema media and links', () => {
     expect(ProjectWriteSchema.parse({ name: 'P', links }).links).toEqual(links);
   });
 
-  it('rejects a non-http link', () => {
-    expect(
-      ProjectWriteSchema.safeParse({ name: 'P', links: [{ url: 'javascript:alert(1)' }] }).success,
-    ).toBe(false);
+  it('rejects a link that is not a URI', () => {
+    expect(ProjectWriteSchema.safeParse({ name: 'P', links: [{ url: 'not a uri' }] }).success).toBe(
+      false,
+    );
+  });
+
+  it('rejects a media item whose $type is not an NSID reference', () => {
+    for (const $type of ['', 'blob', 'model3d', 'com.example']) {
+      expect(ProjectWriteSchema.safeParse({ name: 'P', media: [{ $type }] }).success).toBe(false);
+    }
+  });
+
+  it('accepts more items than any Sifa editor adds: the lexicon sets no cap', () => {
+    const media = Array.from({ length: 600 }, (_, i) => ({ ...image, alt: `Image ${i}` }));
+    const links = Array.from({ length: 600 }, (_, i) => ({ url: `https://example.com/${i}` }));
+    const parsed = ProjectWriteSchema.parse({ name: 'P', media, links });
+    expect(parsed.media).toHaveLength(600);
+    expect(parsed.links).toHaveLength(600);
+  });
+
+  it('saves back every media item and link a record another app wrote holds', () => {
+    const written = {
+      $type: 'id.sifa.profile.project',
+      name: 'Pavilion',
+      createdAt: '2026-12-29T10:00:00.000Z',
+      media: [{ ...image, colorProfile: 'p3' }, unknownItem],
+      links: [
+        {
+          url: 'https://example.com/work',
+          kind: 'com.example.kinds#a-long-open-kind-another-app-uses-for-its-own-artifacts',
+          pinned: true,
+        },
+      ],
+    };
+    const read = ProfileProjectRecordSchema.parse(written);
+    const saved = ProjectWriteSchema.parse({
+      name: read.name,
+      media: read.media,
+      links: read.links,
+    });
+    expect(saved.media).toEqual(written.media);
+    expect(saved.links).toEqual(written.links);
   });
 });
 
@@ -83,5 +122,10 @@ describe('PresentationWriteSchema media', () => {
 
   it('accepts null media as the clear signal', () => {
     expect(PresentationWriteSchema.parse({ title: 'Talk', media: null }).media).toBeNull();
+  });
+
+  it('accepts more than 500 items', () => {
+    const media = Array.from({ length: 600 }, () => document);
+    expect(PresentationWriteSchema.parse({ title: 'Talk', media }).media).toHaveLength(600);
   });
 });

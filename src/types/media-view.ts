@@ -1,4 +1,14 @@
-import type { AspectRatio } from '../schemas/media.js';
+import { parseBlobProxyUrl } from '../format/blob-proxy-url.js';
+import type { BlobRef } from '../schemas/blob-ref.js';
+import {
+  MEDIA_DOCUMENT_TYPE,
+  MEDIA_IMAGE_TYPE,
+  MEDIA_VIDEO_TYPE,
+  type AspectRatio,
+  type MediaDocument,
+  type MediaImage,
+  type MediaVideo,
+} from '../schemas/media.js';
 
 /**
  * Media items as `id.sifa.getProfileView` serves them (singi-labs/sifa-workspace#832).
@@ -57,4 +67,36 @@ export function featuredMediaImageView(
   media: readonly MediaView[] | undefined,
 ): MediaImageView | undefined {
   return media?.find(isMediaImageView);
+}
+
+function blobFromProxyUrl(url: string, mimeType: string, size: number): BlobRef | null {
+  const parsed = parseBlobProxyUrl(url);
+  if (!parsed) return null;
+  return { $type: 'blob', ref: { $link: parsed.cid }, mimeType, size };
+}
+
+/**
+ * The record item (`id.sifa.defs#media*`) a served media view came from, so an
+ * editor can send the list back on save. The blob CID comes from the proxy
+ * URL; `mimeType` and `size` are the stored blob's. Fields the view does not
+ * carry (anything another app added to the item) are restored by the AppView,
+ * which merges each saved item with the stored one by CID. `null` when the URL
+ * is not a Sifa blob proxy URL.
+ */
+export function mediaItemFromView(view: MediaView): MediaImage | MediaVideo | MediaDocument | null {
+  const text = { alt: view.alt, ...(view.caption ? { caption: view.caption } : {}) };
+  if (isMediaImageView(view)) {
+    const image = blobFromProxyUrl(view.thumbUrl, view.mimeType, view.size);
+    if (!image) return null;
+    return {
+      $type: MEDIA_IMAGE_TYPE,
+      image,
+      ...text,
+      ...(view.aspectRatio ? { aspectRatio: view.aspectRatio } : {}),
+    };
+  }
+  const blob = blobFromProxyUrl(view.url, view.mimeType, view.size);
+  if (!blob) return null;
+  if (isMediaVideoView(view)) return { $type: MEDIA_VIDEO_TYPE, video: blob, ...text };
+  return { $type: MEDIA_DOCUMENT_TYPE, document: blob, ...text };
 }

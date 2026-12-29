@@ -101,6 +101,7 @@ export {
   isMediaDocumentView,
   isMediaImageView,
   isMediaVideoView,
+  mediaItemFromView,
   type MediaDocumentView,
   type MediaImageView,
   type MediaVideoView,
