@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { LEXICON_ARRAY_CAPS } from '../shared.js';
+
 import {
   entityRefSchema,
   partialDateFieldSchema,
@@ -36,8 +38,8 @@ export const PositionWriteSchema = z.object({
   location: writeLocationSchema,
   startedAt: partialDateFieldSchema,
   endedAt: partialDateFieldSchema,
-  skills: z.array(skillRefSchema).max(50).nullable().optional(),
-  tools: z.array(toolRefSchema).max(50).nullable().optional(),
+  skills: z.array(skillRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
+  tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
 });
 
 export type PositionWriteInput = z.infer<typeof PositionWriteSchema>;

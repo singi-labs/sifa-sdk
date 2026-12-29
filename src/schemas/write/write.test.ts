@@ -187,11 +187,11 @@ describe('ProjectWriteSchema events (sifa-workspace#667)', () => {
     expect(parsed.data?.events).toEqual([]);
   });
 
-  it('rejects a malformed event ref and more than 200 links', () => {
+  it('rejects a malformed event ref and more than 500 event links', () => {
     expect(
       ProjectWriteSchema.safeParse({ name: 'X', events: [{ event: { uri: 'nope' } }] }).success,
     ).toBe(false);
-    const many = Array.from({ length: 201 }, () => ({ event: { uri: EVENT } }));
+    const many = Array.from({ length: 501 }, () => ({ event: { uri: EVENT } }));
     expect(ProjectWriteSchema.safeParse({ name: 'X', events: many }).success).toBe(false);
   });
 });
@@ -294,8 +294,8 @@ describe('PublicationWriteSchema authors', () => {
     ).toBe(false);
   });
 
-  it('rejects more than 50 co-authors', () => {
-    const many = Array.from({ length: 51 }, (_, i) => ({ name: `Author ${i}` }));
+  it('rejects more than 10,000 co-authors', () => {
+    const many = Array.from({ length: 10_001 }, (_, i) => ({ name: `Author ${i}` }));
     expect(PublicationWriteSchema.safeParse({ title: 'A paper', authors: many }).success).toBe(
       false,
     );
@@ -370,10 +370,10 @@ describe('ProjectWriteSchema members', () => {
     expect(parsed.success).toBe(false);
   });
 
-  it('rejects a 51st member', () => {
+  it('rejects a 501st member', () => {
     const parsed = ProjectWriteSchema.safeParse({
       name: 'Sifa',
-      members: Array.from({ length: 51 }, (_, i) => ({ did: `did:plc:abc${i}` })),
+      members: Array.from({ length: 501 }, (_, i) => ({ did: `did:plc:abc${i}` })),
     });
     expect(parsed.success).toBe(false);
   });
@@ -594,8 +594,8 @@ describe('PositionWriteSchema tools', () => {
       expect(PositionWriteSchema.safeParse({ title: 'Engineer', tools }).success).toBe(true);
     }
   });
-  it('rejects 51 tool refs and a non-at-uri', () => {
-    expect(PositionWriteSchema.safeParse({ title: 'Engineer', tools: refs(51) }).success).toBe(
+  it('rejects 501 tool refs and a non-at-uri', () => {
+    expect(PositionWriteSchema.safeParse({ title: 'Engineer', tools: refs(501) }).success).toBe(
       false,
     );
     expect(
@@ -1050,11 +1050,11 @@ describe('tool and skill link fields', () => {
   ];
 
   describe.each(withTools)('%s tools', (_name, schema, base) => {
-    it('keeps up to 50 tool refs and rejects 51', () => {
-      const parsed = schema.safeParse({ ...base, tools: refs(50, toolUri) });
+    it('keeps up to 500 tool refs and rejects 501', () => {
+      const parsed = schema.safeParse({ ...base, tools: refs(500, toolUri) });
       expect(parsed.success).toBe(true);
-      expect((parsed.data as { tools?: unknown[] } | undefined)?.tools).toHaveLength(50);
-      expect(schema.safeParse({ ...base, tools: refs(51, toolUri) }).success).toBe(false);
+      expect((parsed.data as { tools?: unknown[] } | undefined)?.tools).toHaveLength(500);
+      expect(schema.safeParse({ ...base, tools: refs(501, toolUri) }).success).toBe(false);
     });
 
     it('rejects a tool ref without an at-uri', () => {
@@ -1071,11 +1071,11 @@ describe('tool and skill link fields', () => {
     ['ProjectWriteSchema', ProjectWriteSchema, { name: 'Portal' }],
     ['EducationWriteSchema', EducationWriteSchema, { institution: 'Utrecht University' }],
   ] as const)('%s skills', (_name, schema, base) => {
-    it('keeps up to 50 skill refs and rejects 51', () => {
-      const parsed = schema.safeParse({ ...base, skills: refs(50, skillUri) });
+    it('keeps up to 500 skill refs and rejects 501', () => {
+      const parsed = schema.safeParse({ ...base, skills: refs(500, skillUri) });
       expect(parsed.success).toBe(true);
-      expect(parsed.data?.skills).toHaveLength(50);
-      expect(schema.safeParse({ ...base, skills: refs(51, skillUri) }).success).toBe(false);
+      expect(parsed.data?.skills).toHaveLength(500);
+      expect(schema.safeParse({ ...base, skills: refs(501, skillUri) }).success).toBe(false);
     });
 
     it('rejects a skill ref without an at-uri', () => {

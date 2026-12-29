@@ -47,7 +47,7 @@ export const ProfileSelfRecordSchema = z.object({
   namePronunciation: profileNameSchema.optional(),
   location: z.unknown().optional(),
   openTo: z.array(z.string()).max(10).optional(),
-  preferredWorkplace: z.array(z.string()).max(6).optional(),
+  preferredWorkplace: z.array(z.string()).max(LEXICON_ARRAY_CAPS.preferredWorkplace).optional(),
   langs: z.array(languageTagSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   labels: selfLabelsSchema.optional(),
   discoverable: z.boolean().optional(),

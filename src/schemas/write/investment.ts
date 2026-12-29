@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { LEXICON_ARRAY_CAPS } from '../shared.js';
+
 import { artifactLinkSchema, entityRefSchema, partialDateFieldSchema } from './shared.js';
 
 /**
@@ -38,7 +40,7 @@ export const InvestmentWriteSchema = z.object({
   startedAt: partialDateFieldSchema,
   endedAt: partialDateFieldSchema,
   description: z.string().max(50000).nullable().optional(),
-  links: z.array(artifactLinkSchema).max(50).nullable().optional(),
+  links: z.array(artifactLinkSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
 });
 
 export type InvestmentWriteInput = z.infer<typeof InvestmentWriteSchema>;

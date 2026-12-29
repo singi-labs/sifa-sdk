@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { LEXICON_ARRAY_CAPS } from '../shared.js';
+
 import { BlobRefSchema } from '../blob-ref.js';
 import { externalRecordRefSchema, presentationLinkSchema } from './shared.js';
 
@@ -23,8 +25,8 @@ export const PresentationWriteSchema = z.object({
       path: ['maxMinutes'],
     })
     .optional(),
-  intendedAudiences: z.array(z.string().max(1000)).max(20).optional(),
-  links: z.array(presentationLinkSchema).max(20).optional(),
+  intendedAudiences: z.array(z.string().max(1000)).max(LEXICON_ARRAY_CAPS.default).optional(),
+  links: z.array(presentationLinkSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   writeupRef: externalRecordRefSchema.optional(),
   coverImage: BlobRefSchema.nullable().optional(),
 });

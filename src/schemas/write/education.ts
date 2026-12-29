@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { skillRefSchema } from '../shared.js';
+import { LEXICON_ARRAY_CAPS, skillRefSchema } from '../shared.js';
 
 import { entityRefSchema, partialDateFieldSchema, toolRefSchema } from './shared.js';
 
@@ -15,8 +15,8 @@ export const EducationWriteSchema = z.object({
   activities: z.string().max(1000).nullable().optional(),
   startedAt: partialDateFieldSchema,
   endedAt: partialDateFieldSchema,
-  skills: z.array(skillRefSchema).max(50).nullable().optional(),
-  tools: z.array(toolRefSchema).max(50).nullable().optional(),
+  skills: z.array(skillRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
+  tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
 });
 
 export type EducationWriteInput = z.infer<typeof EducationWriteSchema>;

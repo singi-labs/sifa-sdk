@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { LEXICON_ARRAY_CAPS } from '../shared.js';
+
 import { projectMemberWriteSchema } from './project.js';
 
 import {
@@ -34,15 +36,15 @@ export const InvolvementWriteSchema = z.object({
   description: z.string().max(50000).nullable().optional(),
   startedAt: partialDateFieldSchema,
   endedAt: partialDateFieldSchema,
-  links: z.array(artifactLinkSchema).max(50).nullable().optional(),
+  links: z.array(artifactLinkSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
   /** Other people who worked on this alongside you. Same shape as project members. */
-  collaborators: z.array(projectMemberWriteSchema).max(50).optional(),
+  collaborators: z.array(projectMemberWriteSchema).max(LEXICON_ARRAY_CAPS.default).optional(),
   /** The same involvement as recorded on another person's profile. */
   sameAs: externalRecordRefSchema.optional(),
   entityRef: entityRefSchema,
   location: writeLocationSchema,
-  skills: z.array(skillRefSchema).max(50).nullable().optional(),
-  tools: z.array(toolRefSchema).max(50).nullable().optional(),
+  skills: z.array(skillRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
+  tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
 });
 
 export type InvolvementWriteInput = z.infer<typeof InvolvementWriteSchema>;
