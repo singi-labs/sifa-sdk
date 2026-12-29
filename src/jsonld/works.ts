@@ -12,6 +12,7 @@ import { normalizeDoi } from '../format/doi.js';
 import { buildTalkSlug } from '../format/talk-slug.js';
 import { filterHidden } from '../profile/section-model.js';
 import { normaliseBaseUrl, profileUrl } from './url.js';
+import { hasAdultContent } from '../cards/adult-content.js';
 import {
   featuredMediaImageView,
   isMediaDocumentView,
@@ -370,6 +371,8 @@ export interface ProjectInput {
   readonly endDate?: string;
   readonly members?: readonly NamedActor[];
   readonly media?: readonly MediaView[];
+  /** The record's self-label values; adult labels keep media out of the public JSON-LD. */
+  readonly labels?: readonly string[];
   readonly hidden?: boolean;
 }
 
@@ -485,6 +488,8 @@ export function buildProjectJsonLd(
     ...(project.startDate && { startDate: project.startDate }),
     ...(project.endDate && { endDate: project.endDate }),
     member: [authorNode(author, baseUrl, s), ...members],
-    ...associatedMedia(project.media, s),
+    // JSON-LD is read anonymously (crawlers, previews), where adult-labelled
+    // media is always hidden, so it never enters the public graph.
+    ...(hasAdultContent({ labels: project.labels }) ? {} : associatedMedia(project.media, s)),
   };
 }

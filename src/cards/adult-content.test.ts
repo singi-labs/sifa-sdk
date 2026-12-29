@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ADULT_CONTENT_LABELS, hasAdultContent, type ActivityLabel } from './adult-content.js';
+import {
+  ADULT_CONTENT_LABELS,
+  hasAdultContent,
+  isAdultContentLabel,
+  type ActivityLabel,
+} from './adult-content.js';
 
 const label = (val: string, overrides: Partial<ActivityLabel> = {}): ActivityLabel => ({
   val,
@@ -44,5 +49,23 @@ describe('hasAdultContent', () => {
 
   it('still flags adult content when a different label is negated', () => {
     expect(hasAdultContent({ labels: [label('porn', { neg: true }), label('nudity')] })).toBe(true);
+  });
+});
+
+describe('isAdultContentLabel', () => {
+  it('accepts every adult-content label and nothing else', () => {
+    for (const val of ADULT_CONTENT_LABELS) expect(isAdultContentLabel(val)).toBe(true);
+    expect(isAdultContentLabel('!no-unauthenticated')).toBe(false);
+    expect(isAdultContentLabel('Nudity')).toBe(false);
+  });
+});
+
+describe('hasAdultContent with record self-label values', () => {
+  it('accepts bare values and gives the same answer as label objects', () => {
+    expect(hasAdultContent({ labels: ['nudity'] })).toBe(true);
+    expect(hasAdultContent({ labels: ['!no-unauthenticated'] })).toBe(false);
+    expect(hasAdultContent({ labels: ['porn'] })).toBe(
+      hasAdultContent({ labels: [{ val: 'porn', neg: false }] }),
+    );
   });
 });

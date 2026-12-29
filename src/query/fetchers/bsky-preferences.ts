@@ -1,4 +1,9 @@
-import { ADULT_CONTENT_LABELS, type AdultContentLabel } from '../../cards/adult-content.js';
+import {
+  isAdultContentLabel,
+  normalizeLabel,
+  type AdultContentLabel,
+  type LabelLike,
+} from '../../cards/adult-content.js';
 import {
   apiFetch,
   apiWrite,
@@ -119,24 +124,26 @@ export function effectiveContentVisibility(
 }
 
 /**
- * Whether a labeled item should render its media inline. Convenience over
- * `effectiveContentVisibility` for the common "any adult label hides
- * everything" case in BlueskyPostCard.
+ * Whether a labelled item should hide its media behind the adult-content
+ * placeholder. Convenience over `effectiveContentVisibility` for the common
+ * "any adult label hides everything" case. Accepts Bluesky label objects
+ * (`{ val, neg? }`, from `postView.labels`) and bare self-label values
+ * (`ProfileProject.labels`, singi-labs/sifa-workspace#832), so a Bluesky
+ * card and a project gallery on the same page follow the same viewer
+ * preferences. Returns one boolean: for blur (`warn`) versus hide (`hide`)
+ * use `effectiveContentVisibility` per label.
  */
 export function shouldGateAdultMedia(
-  labels: ReadonlyArray<{ val: string; neg?: boolean }> | undefined,
+  labels: ReadonlyArray<LabelLike> | undefined,
   prefs: BskyContentLabelPrefs | null,
   isAuthenticated: boolean,
 ): boolean {
   if (!labels || labels.length === 0) return false;
   for (const label of labels) {
-    if (label.neg) continue;
-    if (!(ADULT_CONTENT_LABELS as readonly string[]).includes(label.val)) continue;
-    const visibility = effectiveContentVisibility(
-      label.val as AdultContentLabel,
-      prefs,
-      isAuthenticated,
-    );
+    const entry = normalizeLabel(label);
+    if (entry.neg) continue;
+    if (!isAdultContentLabel(entry.val)) continue;
+    const visibility = effectiveContentVisibility(entry.val, prefs, isAuthenticated);
     if (visibility !== 'ignore') return true;
   }
   return false;
