@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+import { ArtifactLinkSchema } from '../artifact-link.js';
+import { MediaItemSchema } from '../media.js';
+
 /** Prepend `https://` if no scheme is present. */
 export function normalizeUrl(val: string): string {
   const trimmed = val.trim();
@@ -209,3 +212,36 @@ export const presentationLinkSchema = z.object({
   label: z.string().max(640).nullable().optional(),
   type: z.string().max(256).nullable().optional(),
 });
+
+/**
+ * `$type` of a union member: an NSID, optionally with a `#def` fragment.
+ * Checked on the write side so a client can only write union members other
+ * atproto consumers can resolve.
+ */
+const UNION_MEMBER_TYPE =
+  /^[a-zA-Z][a-zA-Z0-9-]*(\.[a-zA-Z0-9-]+)+\.[a-zA-Z][a-zA-Z0-9]*(#[a-zA-Z][a-zA-Z0-9_]*)?$/;
+
+/**
+ * The `media` field on the write side (projects, presentations;
+ * singi-labs/sifa-workspace#832). Items reuse the read schemas, so every item
+ * another app wrote survives a Sifa save, unknown `$type` included, as long as
+ * that `$type` is an NSID reference. No count cap: the lexicon sets none, and
+ * Sifa's editor limits how many a person adds (#833). `null` clears; the API
+ * keeps the stored value when the field is omitted.
+ */
+export const mediaWriteSchema = z
+  .array(
+    MediaItemSchema.refine((item) => UNION_MEMBER_TYPE.test(item.$type), {
+      message: '$type must be an NSID reference',
+      path: ['$type'],
+    }),
+  )
+  .nullable()
+  .optional();
+
+/**
+ * Artifact links on the write side: the read schema, so links another app
+ * wrote (an `at://` URI, extra fields) save back unchanged. No count cap.
+ * `null` clears.
+ */
+export const artifactLinksWriteSchema = z.array(ArtifactLinkSchema).nullable().optional();

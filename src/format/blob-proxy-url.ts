@@ -45,3 +45,34 @@ export function blobProxyUrl(
 ): string {
   return `${normaliseBaseUrl(baseUrl)}/api/blob/${encodeURIComponent(did)}/${encodeURIComponent(cid)}?v=${variant}`;
 }
+
+const VARIANT_SET: ReadonlySet<string> = new Set(BLOB_PROXY_VARIANTS);
+
+/**
+ * The inverse of {@link blobProxyUrl}: the account, blob CID and variant a
+ * proxy URL points at, or `null` when the URL is not a blob proxy URL. Lets an
+ * editor turn a served media item back into the record's blob reference
+ * without a second fetch (singi-labs/sifa-workspace#832).
+ */
+export function parseBlobProxyUrl(
+  url: string,
+): { did: string; cid: string; variant: BlobProxyVariant } | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  const match = /\/api\/blob\/([^/]+)\/([^/]+)$/.exec(parsed.pathname);
+  const variant = parsed.searchParams.get('v');
+  if (!match || variant === null || !VARIANT_SET.has(variant)) return null;
+  try {
+    return {
+      did: decodeURIComponent(match[1] as string),
+      cid: decodeURIComponent(match[2] as string),
+      variant: variant as BlobProxyVariant,
+    };
+  } catch {
+    return null;
+  }
+}

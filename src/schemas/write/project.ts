@@ -3,7 +3,9 @@ import { z } from 'zod';
 import { LEXICON_ARRAY_CAPS, skillRefSchema } from '../shared.js';
 
 import {
+  artifactLinksWriteSchema,
   externalRecordRefSchema,
+  mediaWriteSchema,
   optionalUrl,
   partialDateFieldSchema,
   toolRefSchema,
@@ -48,6 +50,10 @@ export const ProjectWriteSchema = z.object({
   endedAt: partialDateFieldSchema,
   skills: z.array(skillRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
   tools: z.array(toolRefSchema).max(LEXICON_ARRAY_CAPS.default).nullable().optional(),
+  /** Uploaded media in display order; the first image is featured (#832). */
+  media: mediaWriteSchema,
+  /** Externally hosted artifacts (`id.sifa.defs#artifactLink`). */
+  links: artifactLinksWriteSchema,
 });
 
 export type ProjectWriteInput = z.infer<typeof ProjectWriteSchema>;
