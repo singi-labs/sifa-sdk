@@ -90,6 +90,8 @@ describe('getActivityTier', () => {
     expect(getActivityTier('space.atbb.post')).toBe('creation');
     expect(getActivityTier('org.passingreads.book.note')).toBe('creation');
     expect(getActivityTier('at.isnot.review')).toBe('creation');
+    // 2026-12-29 profile-of-the-day queue onboards.
+    expect(getActivityTier('at.atmosynth.patch')).toBe('creation');
   });
 
   it('returns "action" for a known action NSID', () => {

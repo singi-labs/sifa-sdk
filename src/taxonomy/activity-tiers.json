@@ -969,6 +969,11 @@
       "tier": "creation",
       "app": "isnot",
       "notes": "A micro-review of a subject (e.g. a game) as weighted is / is-not adjectives."
+    },
+    "at.atmosynth.patch": {
+      "tier": "creation",
+      "app": "atmosynth",
+      "notes": "An authored modular synth patch (named module graph), playable in the browser."
     }
   }
 }

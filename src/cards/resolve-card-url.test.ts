@@ -38,6 +38,7 @@ describe('getAppIdForCollection', () => {
     expect(getAppIdForCollection('space.atbb.post')).toBe('atbb');
     expect(getAppIdForCollection('org.passingreads.book.note')).toBe('passingreads');
     expect(getAppIdForCollection('at.isnot.review')).toBe('isnot');
+    expect(getAppIdForCollection('at.atmosynth.patch')).toBe('atmosynth');
     expect(getAppIdForCollection('link.pastesphere.snippet')).toBe('pastesphere');
     expect(getAppIdForCollection('site.standard.document')).toBe('standard');
     expect(getAppIdForCollection('place.stream.livestream')).toBe('streamplace');
@@ -652,6 +653,18 @@ describe('resolveCardUrl', () => {
           record: { subject: { title: 'Time Flies', type: 'video-game' }, tags: [] },
         }),
       ).toBe('https://isnot.at/reviews/did%3Aplc%3Aabc/3mvt5ifz2mc2c');
+    });
+
+    it('links an Atmosynth patch to its patch page by rkey', () => {
+      expect(
+        resolveCardUrl({
+          ...baseItem,
+          collection: 'at.atmosynth.patch',
+          uri: 'at://did:plc:abc/at.atmosynth.patch/3mvj4y42gc32y',
+          rkey: '3mvj4y42gc32y',
+          record: { name: 'A Sample Drum Groove', types: ['Percussion'] },
+        }),
+      ).toBe('https://atmosynth.at/patch/3mvj4y42gc32y');
     });
   });
 
