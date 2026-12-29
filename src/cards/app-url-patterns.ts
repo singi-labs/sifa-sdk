@@ -364,6 +364,13 @@ export const APP_URL_PATTERNS: Readonly<Record<string, AppUrlPatterns>> = Object
     urlPattern: 'https://isnot.at/reviews/{did}/{rkey}',
     profileUrlPattern: 'https://isnot.at/reviews/{did}',
   },
+  atmosynth: {
+    // Verified live: GET /patch/{rkey} server-renders <title>{patch name} by
+    // {creator} · ATMOSYNTH</title>; a did in the path 404s. /creator/{handle}
+    // is the creator page.
+    urlPattern: 'https://atmosynth.at/patch/{rkey}',
+    profileUrlPattern: 'https://atmosynth.at/creator/{handle}',
+  },
 });
 
 /**
@@ -478,4 +485,6 @@ export const COLLECTION_TO_APP: ReadonlyArray<readonly [prefix: string, appId: s
   ['space.atbb.', 'atbb'],
   ['org.passingreads.', 'passingreads'],
   ['at.isnot.', 'isnot'],
+  // Onboard from the 2026-12-29 profile-of-the-day queue audit.
+  ['at.atmosynth.', 'atmosynth'],
 ];

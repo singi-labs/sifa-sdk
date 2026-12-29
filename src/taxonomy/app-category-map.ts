@@ -150,6 +150,8 @@ export const APP_CATEGORY_MAP = {
   atbb: 'Posts', // space.atbb.post — forum posts and replies on atBB forums
   passingreads: 'Reviews', // org.passingreads.book.note — notes on shared physical books
   isnot: 'Reviews', // at.isnot.review — adjective-tag micro-reviews (is / is not)
+  // 2026-12-29 profile-of-the-day queue onboards.
+  atmosynth: 'Music', // at.atmosynth.patch — authored modular synth patches
 } as const satisfies Record<string, AppCategoryId>;
 
 export type KnownAppId = keyof typeof APP_CATEGORY_MAP;

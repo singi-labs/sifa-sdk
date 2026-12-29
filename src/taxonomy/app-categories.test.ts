@@ -102,6 +102,7 @@ describe('APP_CATEGORY_MAP', () => {
     expect(categoryForApp('atbb')).toBe('Posts');
     expect(categoryForApp('passingreads')).toBe('Reviews');
     expect(categoryForApp('isnot')).toBe('Reviews');
+    expect(categoryForApp('atmosynth')).toBe('Music');
   });
 
   it('categoryForApp returns undefined for unknown apps', () => {
