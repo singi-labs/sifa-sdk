@@ -7,6 +7,12 @@ import {
   type WriteResult,
 } from '../client.js';
 
+/** Follow graphs a network map can be built from. The API default is `sifa`. */
+export const NETWORK_MAP_GRAPHS = ['sifa', 'bluesky', 'tangled'] as const;
+
+/** One of {@link NETWORK_MAP_GRAPHS}. */
+export type NetworkMapGraph = (typeof NETWORK_MAP_GRAPHS)[number];
+
 /**
  * A person in the viewer's network map. Positions and groups are computed
  * on the server when the map is generated, so every visit shows the same
@@ -65,6 +71,8 @@ export interface NetworkMapResponse {
   version: 2;
   generatedAt: string;
   expiresAt: string;
+  /** The follow graph this map was built from. Absent on older maps (`sifa`). */
+  graph?: NetworkMapGraph;
   viewer: { did: string; handle: string; displayName: string; avatar?: string };
   /**
    * Radius around (0, 0), in layout units, that the server keeps free of people
@@ -91,6 +99,8 @@ export interface NetworkMapResponse {
 export interface NetworkMapGenerationJob {
   jobId: string;
   did: string;
+  /** The follow graph this job builds. Absent on older jobs (`sifa`). */
+  graph?: NetworkMapGraph;
   status: 'pending' | 'complete' | 'failed';
   /** 0..100 */
   progress: number;
@@ -124,6 +134,14 @@ export function isNetworkMapResponse(
   return 'version' in value && value.version === 2;
 }
 
+/** Options for {@link initiateNetworkMapGeneration}. */
+export interface InitiateNetworkMapOptions extends ApiFetchOptions {
+  /** Regenerate even when a fresh cached map exists. */
+  force?: boolean;
+  /** Follow graph to build the map from. The API default is `sifa`. */
+  graph?: NetworkMapGraph;
+}
+
 /**
  * Kick off a personal network-map computation. The backend returns the
  * cached map immediately when fresh, otherwise it returns a job id that
@@ -131,12 +149,18 @@ export function isNetworkMapResponse(
  */
 export async function initiateNetworkMapGeneration(
   config: SifaApiConfig,
-  options: ApiFetchOptions = {},
+  options: InitiateNetworkMapOptions = {},
 ): Promise<NetworkMapPendingJob | NetworkMapResponse> {
+  const { force, graph, ...fetchOptions } = options;
+  const payload = {
+    ...(force !== undefined ? { force } : {}),
+    ...(graph !== undefined ? { graph } : {}),
+  };
   return apiFetch<NetworkMapPendingJob | NetworkMapResponse>(config, '/api/network-map/generate', {
     method: 'POST',
     credentials: 'include',
-    ...options,
+    ...(Object.keys(payload).length > 0 ? { body: payload } : {}),
+    ...fetchOptions,
   });
 }
 
@@ -159,18 +183,29 @@ export async function checkNetworkMapJobStatus(
   );
 }
 
+function graphQuery(graph: NetworkMapGraph | undefined): string {
+  return graph === undefined ? '' : `?${new URLSearchParams({ graph }).toString()}`;
+}
+
+/** Options for the group-name fetchers. */
+export interface NetworkMapGroupNamesOptions extends ApiFetchOptions {
+  /** Follow graph the map belongs to. The API default is `sifa`. */
+  graph?: NetworkMapGraph;
+}
+
 /**
  * Fetch the most recent cached network map for the authenticated user.
  * Returns `null` when no map has ever been generated (404).
  */
 export async function fetchNetworkMap(
   config: SifaApiConfig,
-  options: ApiFetchOptions = {},
+  options: NetworkMapGroupNamesOptions = {},
 ): Promise<NetworkMapResponse | null> {
-  return apiFetchOrNull<NetworkMapResponse>(config, '/api/network-map', {
+  const { graph, ...fetchOptions } = options;
+  return apiFetchOrNull<NetworkMapResponse>(config, `/api/network-map${graphQuery(graph)}`, {
     credentials: 'include',
     cache: 'no-store',
-    ...options,
+    ...fetchOptions,
   });
 }
 
@@ -184,12 +219,13 @@ export type NetworkMapGroupNames = Record<string, string>;
  */
 export async function fetchNetworkMapGroupNames(
   config: SifaApiConfig,
-  options: ApiFetchOptions = {},
+  options: NetworkMapGroupNamesOptions = {},
 ): Promise<NetworkMapGroupNames> {
+  const { graph, ...fetchOptions } = options;
   const data = await apiFetch<{ names: NetworkMapGroupNames }>(
     config,
-    '/api/network-map/group-names',
-    { credentials: 'include', cache: 'no-store', ...options },
+    `/api/network-map/group-names${graphQuery(graph)}`,
+    { credentials: 'include', cache: 'no-store', ...fetchOptions },
   );
   return data.names;
 }
@@ -204,13 +240,14 @@ export async function saveNetworkMapGroupName(
   groupId: number,
   name: string,
   generatedAt: string,
-  options: Omit<ApiFetchOptions, 'method'> = {},
+  options: Omit<NetworkMapGroupNamesOptions, 'method'> = {},
 ): Promise<WriteResult<{ names?: NetworkMapGroupNames }>> {
+  const { graph, ...writeOptions } = options;
   return apiWrite<{ names?: NetworkMapGroupNames }>(
     config,
-    `/api/network-map/group-names/${groupId}`,
+    `/api/network-map/group-names/${groupId}${graphQuery(graph)}`,
     'PUT',
-    { ...options, body: { name, generatedAt } },
+    { ...writeOptions, body: { name, generatedAt } },
   );
 }
 
@@ -219,13 +256,37 @@ export async function deleteNetworkMapGroupName(
   config: SifaApiConfig,
   groupId: number,
   generatedAt: string,
-  options: Omit<ApiFetchOptions, 'method'> = {},
+  options: Omit<NetworkMapGroupNamesOptions, 'method'> = {},
 ): Promise<WriteResult<{ names?: NetworkMapGroupNames }>> {
-  const query = new URLSearchParams({ generatedAt }).toString();
+  const { graph, ...writeOptions } = options;
+  const query = new URLSearchParams({ generatedAt, ...(graph !== undefined ? { graph } : {}) });
   return apiWrite<{ names?: NetworkMapGroupNames }>(
     config,
-    `/api/network-map/group-names/${groupId}?${query}`,
+    `/api/network-map/group-names/${groupId}?${query.toString()}`,
     'DELETE',
-    options,
+    writeOptions,
   );
+}
+
+/** Response of `GET /api/network-map/graphs`. */
+export interface NetworkMapGraphsResponse {
+  graphs: Array<{
+    graph: NetworkMapGraph;
+    /** Accounts the viewer follows in this graph. */
+    follows: number;
+    /** Whether a cached map exists for this graph. */
+    cached: boolean;
+  }>;
+}
+
+/** List the follow graphs available to the viewer, with follow counts and cache state. */
+export async function fetchNetworkMapGraphs(
+  config: SifaApiConfig,
+  options: ApiFetchOptions = {},
+): Promise<NetworkMapGraphsResponse> {
+  return apiFetch<NetworkMapGraphsResponse>(config, '/api/network-map/graphs', {
+    credentials: 'include',
+    cache: 'no-store',
+    ...options,
+  });
 }
