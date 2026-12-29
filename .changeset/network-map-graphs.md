@@ -2,4 +2,4 @@
 '@singi-labs/sifa-sdk': patch
 ---
 
-Add an optional `graph` parameter (`sifa`, `bluesky` or `tangled`) to the network map fetchers, a `graph` field on `NetworkMapResponse` and `NetworkMapGenerationJob`, and a `fetchNetworkMapGraphs` fetcher that lists the available graphs.
+Network map fetchers accept an optional `graph` option (`sifa`, `bluesky` or `tangled`) for generating, loading and naming groups. `NetworkMapResponse` and `NetworkMapGenerationJob` gain an optional `graph` field, and the new `fetchNetworkMapGraphs` returns per-graph follow counts and whether a cached map exists.
