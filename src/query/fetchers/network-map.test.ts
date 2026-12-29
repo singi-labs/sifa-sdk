@@ -7,6 +7,8 @@ import {
   fetchNetworkMapGroupNames,
   saveNetworkMapGroupName,
   fetchNetworkMap,
+  fetchNetworkMapGraphs,
+  NETWORK_MAP_GRAPHS,
   initiateNetworkMapGeneration,
   isNetworkMapResponse,
   type NetworkMapGenerationJob,
@@ -100,6 +102,32 @@ describe('initiateNetworkMapGeneration', () => {
     expect(url).toBe('https://api.example/api/network-map/generate');
     expect(init.method).toBe('POST');
     expect(init.credentials).toBe('include');
+  });
+
+  it.each([
+    ['a caller body', { body: { force: true } }, { force: true }],
+    [
+      'a caller body plus graph',
+      { body: { force: true }, graph: 'bluesky' as const },
+      { force: true, graph: 'bluesky' },
+    ],
+    [
+      'an undefined caller body plus graph',
+      { body: undefined, graph: 'bluesky' as const },
+      { graph: 'bluesky' },
+    ],
+  ])('sends the merged JSON body for %s', async (_label, options, expected) => {
+    const fetchImpl = jsonFetch({ jobId: 'job-1', status: 'pending' });
+    await initiateNetworkMapGeneration({ ...baseConfig, fetch: fetchImpl }, options);
+    const [, init] = getCall(fetchImpl);
+    expect(JSON.parse(init.body as string)).toEqual(expected);
+  });
+
+  it('sends no body without options', async () => {
+    const fetchImpl = jsonFetch({ jobId: 'job-1', status: 'pending' });
+    await initiateNetworkMapGeneration({ ...baseConfig, fetch: fetchImpl }, { body: undefined });
+    const [, init] = getCall(fetchImpl);
+    expect(init.body).toBeUndefined();
   });
 
   it('returns a pending job payload', async () => {
@@ -211,5 +239,95 @@ describe('network map group names', () => {
       '2027-01-04T01:34:39.000Z',
     );
     expect(result.success).toBe(false);
+  });
+});
+
+describe('network map graphs', () => {
+  it('lists the supported graphs', () => {
+    expect(NETWORK_MAP_GRAPHS).toEqual(['sifa', 'bluesky', 'tangled']);
+  });
+
+  it('sends no body when initiating without options', async () => {
+    const fetchImpl = jsonFetch({ jobId: 'job-1', status: 'pending' });
+    await initiateNetworkMapGeneration({ ...baseConfig, fetch: fetchImpl });
+    expect(getCall(fetchImpl)[1].body).toBeUndefined();
+  });
+
+  it('sends graph and force in the POST body', async () => {
+    const fetchImpl = jsonFetch({ jobId: 'job-1', status: 'pending' });
+    await initiateNetworkMapGeneration(
+      { ...baseConfig, fetch: fetchImpl },
+      { graph: 'bluesky', force: true },
+    );
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/generate');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({ graph: 'bluesky', force: true });
+  });
+
+  it('sends only graph when force is not set', async () => {
+    const fetchImpl = jsonFetch({ jobId: 'job-1', status: 'pending' });
+    await initiateNetworkMapGeneration({ ...baseConfig, fetch: fetchImpl }, { graph: 'tangled' });
+    expect(JSON.parse(getCall(fetchImpl)[1].body as string)).toEqual({ graph: 'tangled' });
+  });
+
+  it('adds ?graph= to fetchNetworkMap when given', async () => {
+    const fetchImpl = jsonFetch(sampleResponse);
+    await fetchNetworkMap({ ...baseConfig, fetch: fetchImpl }, { graph: 'tangled' });
+    expect(getCall(fetchImpl)[0]).toBe('https://api.example/api/network-map?graph=tangled');
+  });
+
+  it('adds ?graph= to the group-name list', async () => {
+    const fetchImpl = jsonFetch({ names: {} });
+    await fetchNetworkMapGroupNames({ ...baseConfig, fetch: fetchImpl }, { graph: 'bluesky' });
+    expect(getCall(fetchImpl)[0]).toBe(
+      'https://api.example/api/network-map/group-names?graph=bluesky',
+    );
+  });
+
+  it('adds ?graph= to the group-name PUT and keeps the body', async () => {
+    const fetchImpl = jsonFetch({ names: {} });
+    await saveNetworkMapGroupName(
+      { ...baseConfig, fetch: fetchImpl },
+      3,
+      'Dutch a11y',
+      '2027-01-04T01:34:39.000Z',
+      { graph: 'bluesky' },
+    );
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/group-names/3?graph=bluesky');
+    expect(init.method).toBe('PUT');
+    expect(JSON.parse(init.body as string)).toEqual({
+      name: 'Dutch a11y',
+      generatedAt: '2027-01-04T01:34:39.000Z',
+    });
+  });
+
+  it('adds graph to the group-name DELETE query', async () => {
+    const fetchImpl = jsonFetch({ names: {} });
+    await deleteNetworkMapGroupName(
+      { ...baseConfig, fetch: fetchImpl },
+      3,
+      '2027-01-04T01:34:39.000Z',
+      { graph: 'tangled' },
+    );
+    expect(getCall(fetchImpl)[0]).toBe(
+      'https://api.example/api/network-map/group-names/3?generatedAt=2027-01-04T01%3A34%3A39.000Z&graph=tangled',
+    );
+  });
+
+  it('fetches the available graphs', async () => {
+    const body = {
+      graphs: [
+        { graph: 'sifa', follows: 12, cached: true },
+        { graph: 'bluesky', follows: 400, cached: false },
+      ],
+    };
+    const fetchImpl = jsonFetch(body);
+    const result = await fetchNetworkMapGraphs({ ...baseConfig, fetch: fetchImpl });
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/graphs');
+    expect(init.credentials).toBe('include');
+    expect(result).toEqual(body);
   });
 });
