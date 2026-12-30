@@ -325,6 +325,7 @@ export {
 } from './fetchers/discovery.js';
 export {
   fetchFollowing,
+  fetchFollowSourceCounts,
   followUser,
   getFollowers,
   getFollowing,
@@ -343,6 +344,7 @@ export {
   type FollowProfile,
   type FollowUserResult,
   type FollowingResponse,
+  type FollowSourceCountsResponse,
 } from './fetchers/follow.js';
 export {
   getBlueskySuggestions,

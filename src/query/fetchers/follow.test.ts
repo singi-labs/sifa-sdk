@@ -4,6 +4,7 @@ import {
   followUser,
   getFollowers,
   getFollowing,
+  fetchFollowSourceCounts,
   fetchFollowingFeed,
   fetchFollowingFeedVersion,
   isNewerFollowingFeed,
@@ -281,5 +282,22 @@ describe('following feed version exports', () => {
     expect(typeof queryEntry.isNewerFollowingFeed).toBe('function');
     expect(typeof queryEntry.useFollowingFeedVersion).toBe('function');
     expect(typeof fetchersEntry.fetchFollowingFeedVersion).toBe('function');
+  });
+});
+
+describe('fetchFollowSourceCounts', () => {
+  it('GETs /api/following/sources with credentials and returns the counts', async () => {
+    const body = { sources: [{ source: 'bluesky', count: 12 }] };
+    const fetchImpl = jsonFetch(body);
+    const result = await fetchFollowSourceCounts({ ...config, fetch: fetchImpl });
+    expect(result).toEqual(body);
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/following/sources');
+    expect(init?.credentials).toBe('include');
+  });
+
+  it('returns no sources on error', async () => {
+    const fetchImpl = jsonFetch({ error: 'nope' }, 500);
+    expect(await fetchFollowSourceCounts({ ...config, fetch: fetchImpl })).toEqual({ sources: [] });
   });
 });
