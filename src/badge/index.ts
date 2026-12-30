@@ -10,7 +10,7 @@
  *
  * Or, in a bundler: `import '@singi-labs/sifa-sdk/badge'` (importing registers
  * the element). Attributes: `handle` or `did` (required), `api` (AppView base,
- * default `https://api.sifa.id`), `max-skills` (default 5).
+ * default `https://sifa.id`), `max-skills` (default 5).
  *
  * Reads the public `id.sifa.getProfileView` query, so it needs no auth or key.
  * Cross-origin browser use depends on that endpoint's open CORS.
@@ -20,7 +20,7 @@ import type { ProfileSummary } from '../logic/profile-summary.js';
 import { fetchProfileSummary } from '../query/fetchers/profile-summary.js';
 
 const TAG = 'sifa-badge';
-const DEFAULT_API_BASE = 'https://api.sifa.id';
+const DEFAULT_API_BASE = 'https://sifa.id';
 const PROFILE_BASE = 'https://sifa.id/p/';
 
 // Reference HTMLElement through a guarded base so importing this module never
@@ -90,7 +90,8 @@ export class SifaBadgeElement extends BaseElement {
       return;
     }
 
-    const baseUrl = this.getAttribute('api') || DEFAULT_API_BASE;
+    // A trailing slash would make `//xrpc/...`, which the API does not serve.
+    const baseUrl = (this.getAttribute('api') || DEFAULT_API_BASE).replace(/\/+$/, '');
     const rawMax = this.getAttribute('max-skills');
     const maxSkills = rawMax != null ? Number(rawMax) : undefined;
     const options = maxSkills != null && Number.isFinite(maxSkills) ? { maxSkills } : {};

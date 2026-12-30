@@ -8,7 +8,7 @@
 
 /** Configuration passed to every fetcher. */
 export interface SifaApiConfig {
-  /** Base URL of the sifa-api AppView, e.g. `https://api.sifa.id`. No trailing slash. */
+  /** Base URL of the sifa-api AppView, e.g. `https://sifa.id`. No trailing slash. */
   baseUrl: string;
   /**
    * Optional fetch implementation. Defaults to {@link globalThis.fetch}.
