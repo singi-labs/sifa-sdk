@@ -54,7 +54,7 @@ export interface FollowSourceDefinition {
   label: string;
   /** Activity app registry id, for the logo. Absent for Sifa itself. */
   appId?: string;
-  /** Current collection first; `legacy` collections after. */
+  /** Every non-legacy collection is read and merged; `legacy` ones come last. */
   collections: readonly FollowSourceCollection[];
   relation: FollowRelation;
   /** A real Sifa follow: counts on profiles, in search and in mutuals. */
@@ -95,6 +95,35 @@ const SOURCES = {
     native: false,
     ingest: 'pds-import',
     map: { alwaysShown: false, autoBuild: false, liveFetch: false },
+  },
+  'standard-site': {
+    label: 'Publications',
+    appId: 'standard',
+    collections: [
+      {
+        nsid: 'site.standard.graph.subscription',
+        subject: { kind: 'uriAuthority', field: 'publication' },
+      },
+      // Leaflet's subscriptions from before it moved to standard.site.
+      {
+        nsid: 'pub.leaflet.graph.subscription',
+        subject: { kind: 'uriAuthority', field: 'publication' },
+      },
+    ],
+    relation: 'subscription',
+    native: false,
+    ingest: 'pds-import',
+    map: { alwaysShown: false, autoBuild: false, liveFetch: false },
+  },
+  youandme: {
+    label: 'Met in person',
+    appId: 'youandme',
+    // Both people write a record naming the other; one alone is not a connection.
+    collections: [{ nsid: 'at.youandme.connection', subject: SUBJECT_FIELD }],
+    relation: 'connection',
+    native: false,
+    ingest: 'pds-import',
+    map: null,
   },
 } as const satisfies Record<string, FollowSourceDefinition>;
 
