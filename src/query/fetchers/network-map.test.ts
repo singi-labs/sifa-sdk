@@ -6,6 +6,12 @@ import {
   deleteNetworkMapGroupName,
   fetchNetworkMapGroupNames,
   saveNetworkMapGroupName,
+  fetchNetworkMapPerson,
+  fetchNetworkMapShareStatus,
+  fetchPublicNetworkMapShare,
+  networkMapShareImageUrl,
+  shareNetworkMap,
+  unshareNetworkMap,
   fetchNetworkMap,
   fetchNetworkMapGraphs,
   NETWORK_MAP_GRAPHS,
@@ -329,5 +335,179 @@ describe('network map graphs', () => {
     expect(url).toBe('https://api.example/api/network-map/graphs');
     expect(init.credentials).toBe('include');
     expect(result).toEqual(body);
+  });
+});
+
+describe('network map share', () => {
+  const share = {
+    graph: 'sifa',
+    url: '/p/me.test/map/sifa',
+    imageUrl: '/api/network-map/share/by-handle/me.test/sifa/image.png?v=1',
+    updatedAt: '2026-12-30T10:00:00.000Z',
+  };
+
+  it('shareNetworkMap PUTs raw PNG bytes with image/png and credentials', async () => {
+    const fetchImpl = jsonFetch({ ...share, visible: false });
+    const png = new Uint8Array([137, 80, 78, 71]);
+    const result = await shareNetworkMap({ ...baseConfig, fetch: fetchImpl }, 'sifa', png);
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/share/sifa');
+    expect(init.method).toBe('PUT');
+    expect(init.credentials).toBe('include');
+    expect((init.headers as Record<string, string>)['Content-Type']).toBe('image/png');
+    expect(init.body).toBe(png);
+    expect(result).toMatchObject({
+      success: true,
+      url: share.url,
+      imageUrl: share.imageUrl,
+      visible: false,
+    });
+  });
+
+  it('shareNetworkMap accepts a Blob and reports failures without throwing', async () => {
+    const fetchImpl = jsonFetch({ error: 'Too Large' }, 413);
+    const blob = new Blob([new Uint8Array([1])], { type: 'image/png' });
+    const result = await shareNetworkMap({ ...baseConfig, fetch: fetchImpl }, 'sifa', blob);
+    expect(getCall(fetchImpl)[1].body).toBe(blob);
+    expect(result).toMatchObject({ success: false, status: 413 });
+  });
+
+  it('unshareNetworkMap DELETEs with credentials and handles 204', async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+    const result = await unshareNetworkMap({ ...baseConfig, fetch: fetchImpl }, 'sifa');
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/share/sifa');
+    expect(init.method).toBe('DELETE');
+    expect(init.credentials).toBe('include');
+    expect(result.success).toBe(true);
+  });
+
+  it('fetchNetworkMapShareStatus GETs with credentials and no-store', async () => {
+    const fetchImpl = jsonFetch({ shared: true, updatedAt: share.updatedAt, visible: false });
+    const status = await fetchNetworkMapShareStatus({ ...baseConfig, fetch: fetchImpl }, 'sifa');
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/share/sifa');
+    expect(init.method).toBe('GET');
+    expect(init.credentials).toBe('include');
+    expect(init.cache).toBe('no-store');
+    expect(status).toEqual({ shared: true, updatedAt: share.updatedAt, visible: false });
+  });
+
+  it('fetchPublicNetworkMapShare encodes the handle and sends no credentials', async () => {
+    const body = {
+      handle: 'a b.test',
+      displayName: 'A',
+      graph: 'sifa',
+      updatedAt: share.updatedAt,
+      imageUrl: share.imageUrl,
+    };
+    const fetchImpl = jsonFetch(body);
+    const result = await fetchPublicNetworkMapShare(
+      { ...baseConfig, fetch: fetchImpl },
+      'a b.test',
+      'sifa',
+    );
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/share/by-handle/a%20b.test/sifa');
+    expect(init.credentials).toBeUndefined();
+    expect(result).toEqual(body);
+  });
+
+  it('fetchPublicNetworkMapShare resolves to null on 404', async () => {
+    const fetchImpl = jsonFetch({ error: 'Not Found' }, 404);
+    expect(
+      await fetchPublicNetworkMapShare({ ...baseConfig, fetch: fetchImpl }, 'x.test', 'sifa'),
+    ).toBeNull();
+  });
+
+  it('networkMapShareImageUrl builds an absolute cache-busted URL', () => {
+    expect(
+      networkMapShareImageUrl(
+        'https://api.example',
+        'a b.test',
+        'sifa',
+        '2026-12-30T10:00:00.000Z',
+      ),
+    ).toBe(
+      'https://api.example/api/network-map/share/by-handle/a%20b.test/sifa/image.png?v=2026-12-30T10%3A00%3A00.000Z',
+    );
+  });
+});
+
+describe('fetchNetworkMapPerson', () => {
+  it('GETs the encoded DID with graph and credentials', async () => {
+    const card = {
+      did: 'did:plc:a',
+      handle: 'a.test',
+      followers: { bluesky: 10, sifa: 3, tangled: null },
+      sifaProfile: true,
+    };
+    const fetchImpl = jsonFetch(card);
+    const result = await fetchNetworkMapPerson({ ...baseConfig, fetch: fetchImpl }, 'did:plc:a');
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/person/did%3Aplc%3Aa');
+    expect(init.method).toBe('GET');
+    expect(init.credentials).toBe('include');
+    expect(result).toEqual(card);
+  });
+
+  it('throws on errors', async () => {
+    const fetchImpl = jsonFetch({ error: 'Not Found' }, 404);
+    await expect(
+      fetchNetworkMapPerson({ ...baseConfig, fetch: fetchImpl }, 'did:plc:a'),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('network map share edge cases', () => {
+  const config = (fetchImpl: typeof fetch): SifaApiConfig => ({ ...baseConfig, fetch: fetchImpl });
+
+  it('shareNetworkMap replaces a caller content-type header case-insensitively', async () => {
+    const fetchImpl = jsonFetch({});
+    await shareNetworkMap(config(fetchImpl), 'sifa', new Uint8Array([1]), {
+      headers: { 'content-type': 'text/plain', 'X-Test': '1' },
+    });
+    expect(getCall(fetchImpl)[1].headers).toEqual({ 'Content-Type': 'image/png', 'X-Test': '1' });
+  });
+
+  it('fetchNetworkMapPerson encodes a DID once, also when pre-encoded', async () => {
+    const card = {
+      did: 'did:plc:a',
+      handle: null,
+      followers: { bluesky: null, sifa: 0, tangled: null },
+      sifaProfile: false,
+    };
+    for (const did of ['did:plc:a', 'did%3Aplc%3Aa']) {
+      const fetchImpl = jsonFetch(card);
+      const result = await fetchNetworkMapPerson(config(fetchImpl), did);
+      expect(getCall(fetchImpl)[0]).toBe(
+        'https://api.example/api/network-map/person/did%3Aplc%3Aa',
+      );
+      expect(result.handle).toBeNull();
+    }
+  });
+
+  it('fetchPublicNetworkMapShare encodes a DID once and allows a null displayName', async () => {
+    const body = {
+      handle: 'did:plc:a',
+      displayName: null,
+      graph: 'sifa',
+      updatedAt: '2026-12-30T10:00:00.000Z',
+      imageUrl: '/x.png?v=1',
+    };
+    for (const id of ['did:plc:a', 'did%3Aplc%3Aa']) {
+      const fetchImpl = jsonFetch(body);
+      const result = await fetchPublicNetworkMapShare(config(fetchImpl), id, 'sifa');
+      expect(getCall(fetchImpl)[0]).toBe(
+        'https://api.example/api/network-map/share/by-handle/did%3Aplc%3Aa/sifa',
+      );
+      expect(result?.displayName).toBeNull();
+    }
+  });
+
+  it('networkMapShareImageUrl does not double-encode a pre-encoded DID', () => {
+    expect(networkMapShareImageUrl('https://api.example', 'did%3Aplc%3Aa', 'sifa', '1')).toBe(
+      'https://api.example/api/network-map/share/by-handle/did%3Aplc%3Aa/sifa/image.png?v=1',
+    );
   });
 });

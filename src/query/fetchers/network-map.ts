@@ -2,6 +2,7 @@ import {
   apiFetch,
   apiFetchOrNull,
   apiWrite,
+  encodeIdentifier,
   type ApiFetchOptions,
   type SifaApiConfig,
   type WriteResult,
@@ -290,4 +291,135 @@ export async function fetchNetworkMapGraphs(
     cache: 'no-store',
     ...options,
   });
+}
+
+/** A published share of the viewer's map for one graph. */
+export interface NetworkMapShare {
+  graph: NetworkMapGraph;
+  /** Public page path on the web origin, e.g. `/p/<handle>/map/<graph>`. */
+  url: string;
+  /**
+   * Root-relative path of the shared PNG on the API origin, with a `?v=<epoch ms>`
+   * version query, e.g. `/api/network-map/share/by-handle/<handle>/<graph>/image.png?v=1`.
+   */
+  imageUrl: string;
+  updatedAt: string;
+  /** `false` when the public page would 404 for this account. */
+  visible?: boolean;
+}
+
+/** Whether the viewer currently shares the map of a graph. */
+export interface NetworkMapShareStatus {
+  shared: boolean;
+  updatedAt?: string;
+  /** `false` when the public page would 404 for this account. */
+  visible?: boolean;
+}
+
+/** A shared map as seen by anyone, looked up by the sharer's handle. */
+export interface PublicNetworkMapShare {
+  handle: string;
+  displayName: string | null;
+  avatar?: string;
+  graph: NetworkMapGraph;
+  updatedAt: string;
+  imageUrl: string;
+}
+
+/** Options for the share fetchers. `graph` is a path segment there, not a query parameter. */
+export type NetworkMapShareOptions = Omit<ApiFetchOptions, 'method' | 'body' | 'rawBody'>;
+
+/**
+ * Publish (or replace) the shared PNG of the viewer's map for a graph. Never
+ * throws: returns a {@link WriteResult} carrying the {@link NetworkMapShare}.
+ */
+export async function shareNetworkMap(
+  config: SifaApiConfig,
+  graph: NetworkMapGraph,
+  png: Blob | ArrayBuffer | Uint8Array,
+  options: NetworkMapShareOptions = {},
+): Promise<WriteResult<NetworkMapShare>> {
+  const headers = Object.fromEntries(
+    Object.entries(options.headers ?? {}).filter(([name]) => name.toLowerCase() !== 'content-type'),
+  );
+  return apiWrite<NetworkMapShare>(
+    config,
+    `/api/network-map/share/${encodeURIComponent(graph)}`,
+    'PUT',
+    { ...options, headers: { ...headers, 'Content-Type': 'image/png' }, rawBody: png },
+  );
+}
+
+/** Stop sharing the map of a graph. Never throws. */
+export async function unshareNetworkMap(
+  config: SifaApiConfig,
+  graph: NetworkMapGraph,
+  options: NetworkMapShareOptions = {},
+): Promise<WriteResult> {
+  return apiWrite(config, `/api/network-map/share/${encodeURIComponent(graph)}`, 'DELETE', options);
+}
+
+/** Whether the viewer shares the map of a graph. */
+export async function fetchNetworkMapShareStatus(
+  config: SifaApiConfig,
+  graph: NetworkMapGraph,
+  options: NetworkMapShareOptions = {},
+): Promise<NetworkMapShareStatus> {
+  return apiFetch<NetworkMapShareStatus>(
+    config,
+    `/api/network-map/share/${encodeURIComponent(graph)}`,
+    { credentials: 'include', cache: 'no-store', ...options },
+  );
+}
+
+/** Fetch a shared map by the sharer's handle. Resolves to `null` when nothing is shared (404). */
+export async function fetchPublicNetworkMapShare(
+  config: SifaApiConfig,
+  handle: string,
+  graph: NetworkMapGraph,
+  options: NetworkMapShareOptions = {},
+): Promise<PublicNetworkMapShare | null> {
+  return apiFetchOrNull<PublicNetworkMapShare>(
+    config,
+    `/api/network-map/share/by-handle/${encodeIdentifier(handle)}/${encodeURIComponent(graph)}`,
+    options,
+  );
+}
+
+/**
+ * Absolute, cache-busted URL of a shared map PNG. The `imageUrl` the API
+ * returns already carries a `?v=` version query; use this only when building
+ * the URL yourself.
+ */
+export function networkMapShareImageUrl(
+  baseUrl: string,
+  handle: string,
+  graph: NetworkMapGraph,
+  updatedAt: string,
+): string {
+  return `${baseUrl}/api/network-map/share/by-handle/${encodeIdentifier(handle)}/${graph}/image.png?v=${encodeURIComponent(updatedAt)}`;
+}
+
+/** Details about one person on the viewer's map, shown when the viewer selects them. */
+export interface NetworkMapPersonCard {
+  did: string;
+  /** `null` when neither Sifa nor Bluesky knows the person. */
+  handle: string | null;
+  /** Follower counts per network; `null` when unknown or not applicable. */
+  followers: { bluesky: number | null; sifa: number; tangled: number | null };
+  /** Whether they have a Sifa profile page. */
+  sifaProfile: boolean;
+}
+
+/** Fetch the person card of someone on the viewer's map. */
+export async function fetchNetworkMapPerson(
+  config: SifaApiConfig,
+  did: string,
+  options: NetworkMapShareOptions = {},
+): Promise<NetworkMapPersonCard> {
+  return apiFetch<NetworkMapPersonCard>(
+    config,
+    `/api/network-map/person/${encodeIdentifier(did)}`,
+    { credentials: 'include', ...options },
+  );
 }

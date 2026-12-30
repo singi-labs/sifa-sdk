@@ -393,6 +393,12 @@ export {
   isNetworkMapResponse,
   NETWORK_MAP_GRAPHS,
   saveNetworkMapGroupName,
+  fetchNetworkMapPerson,
+  fetchNetworkMapShareStatus,
+  fetchPublicNetworkMapShare,
+  networkMapShareImageUrl,
+  shareNetworkMap,
+  unshareNetworkMap,
   type InitiateNetworkMapOptions,
   type NetworkMapEdge,
   type NetworkMapGenerationJob,
@@ -402,8 +408,13 @@ export {
   type NetworkMapGroupNames,
   type NetworkMapGraphOptions,
   type NetworkMapNode,
+  type NetworkMapPersonCard,
   type NetworkMapPendingJob,
   type NetworkMapResponse,
+  type NetworkMapShare,
+  type NetworkMapShareOptions,
+  type NetworkMapShareStatus,
+  type PublicNetworkMapShare,
 } from './network-map.js';
 
 export { fetchEntitySearch, selectEntity, importSearchEntities } from './entities.js';

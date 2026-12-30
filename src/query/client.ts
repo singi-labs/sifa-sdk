@@ -33,6 +33,12 @@ export interface ApiFetchOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
   /** Request body. Serialized to JSON automatically. */
   body?: unknown;
+  /**
+   * Raw request body, sent as is (no JSON serialisation). Unlike `body`, it
+   * does not set `Content-Type` automatically: pass one in `headers`. Takes
+   * precedence over `body`.
+   */
+  rawBody?: Blob | ArrayBuffer | Uint8Array;
   /** AbortSignal. Defaults to `AbortSignal.timeout(timeoutMs)` if `timeoutMs` is set. */
   signal?: AbortSignal;
   /** Per-call timeout in milliseconds. Default: 10_000. Ignored if `signal` is provided. */
@@ -138,7 +144,9 @@ export async function apiFetch<T = unknown>(
 
     const headers: Record<string, string> = { ...(options.headers ?? {}) };
     let body: BodyInit | undefined;
-    if (options.body !== undefined) {
+    if (options.rawBody !== undefined) {
+      body = options.rawBody as BodyInit;
+    } else if (options.body !== undefined) {
       headers['Content-Type'] ??= 'application/json';
       body = JSON.stringify(options.body);
     }
