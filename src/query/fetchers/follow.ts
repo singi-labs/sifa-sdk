@@ -34,7 +34,11 @@ export interface FollowingResponse {
   cursor?: string;
 }
 
-/** People the authenticated user follows. Empty on error. */
+/**
+ * People the authenticated user follows. Throws `ApiError` on a non-ok
+ * response and rethrows network errors, so a failed request is not mistaken
+ * for an empty list.
+ */
 export async function fetchFollowing(
   config: SifaApiConfig,
   opts: { source?: string; cursor?: string; limit?: number } & ApiFetchOptions = {},
@@ -45,15 +49,11 @@ export async function fetchFollowing(
   if (opts.limit) params.set('limit', String(opts.limit));
   const qs = params.toString();
 
-  try {
-    return await apiFetch<FollowingResponse>(config, `/api/following${qs ? `?${qs}` : ''}`, {
-      credentials: 'include',
-      cache: 'no-store',
-      ...opts,
-    });
-  } catch {
-    return { follows: [] };
-  }
+  return apiFetch<FollowingResponse>(config, `/api/following${qs ? `?${qs}` : ''}`, {
+    credentials: 'include',
+    cache: 'no-store',
+    ...opts,
+  });
 }
 
 export interface FollowSourceCountsResponse {
