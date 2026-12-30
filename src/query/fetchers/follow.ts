@@ -56,6 +56,30 @@ export async function fetchFollowing(
   }
 }
 
+export interface FollowSourceCountsResponse {
+  /**
+   * Accounts the authenticated user follows per follow source, in registry
+   * order. A newer API can send a source id this SDK version does not know.
+   */
+  sources: Array<{ source: string; count: number }>;
+}
+
+/** Follow counts per source for the authenticated user. No sources on error. */
+export async function fetchFollowSourceCounts(
+  config: SifaApiConfig,
+  opts: ApiFetchOptions = {},
+): Promise<FollowSourceCountsResponse> {
+  try {
+    return await apiFetch<FollowSourceCountsResponse>(config, '/api/following/sources', {
+      credentials: 'include',
+      cache: 'no-store',
+      ...opts,
+    });
+  } catch {
+    return { sources: [] };
+  }
+}
+
 /**
  * Result of {@link followUser}. Extends {@link WriteResult} with the
  * follow `rkey` returned by sifa-api on success. Self-follow + invalid
