@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.22
+
+### Patch Changes
+
+- 9c7a587: Add standard-site and youandme follow sources, adding the Publications and Met in person registry entries.
+
 ## 0.26.21
 
 ### Patch Changes
