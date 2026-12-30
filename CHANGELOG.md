@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.26.23
+
+### Patch Changes
+
+- a327b6b: Add fetchFollowSourceCounts for per-source follow counts, returning empty sources on error.
+
 ## 0.26.22
 
 ### Patch Changes
