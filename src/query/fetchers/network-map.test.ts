@@ -6,6 +6,11 @@ import {
   deleteNetworkMapGroupName,
   fetchNetworkMapGroupNames,
   saveNetworkMapGroupName,
+  fetchNetworkMapShareStatus,
+  fetchPublicNetworkMapShare,
+  networkMapShareImageUrl,
+  shareNetworkMap,
+  unshareNetworkMap,
   fetchNetworkMap,
   fetchNetworkMapGraphs,
   NETWORK_MAP_GRAPHS,
@@ -329,5 +334,96 @@ describe('network map graphs', () => {
     expect(url).toBe('https://api.example/api/network-map/graphs');
     expect(init.credentials).toBe('include');
     expect(result).toEqual(body);
+  });
+});
+
+describe('network map share', () => {
+  const share = {
+    graph: 'sifa',
+    url: 'https://sifa.id/share/me.test/sifa',
+    imageUrl: 'https://api.example/x.png',
+    updatedAt: '2026-12-30T10:00:00.000Z',
+  };
+
+  it('shareNetworkMap PUTs raw PNG bytes with image/png and credentials', async () => {
+    const fetchImpl = jsonFetch(share);
+    const png = new Uint8Array([137, 80, 78, 71]);
+    const result = await shareNetworkMap({ ...baseConfig, fetch: fetchImpl }, 'sifa', png);
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/share/sifa');
+    expect(init.method).toBe('PUT');
+    expect(init.credentials).toBe('include');
+    expect((init.headers as Record<string, string>)['Content-Type']).toBe('image/png');
+    expect(init.body).toBe(png);
+    expect(result).toMatchObject({ success: true, url: share.url, imageUrl: share.imageUrl });
+  });
+
+  it('shareNetworkMap accepts a Blob and reports failures without throwing', async () => {
+    const fetchImpl = jsonFetch({ error: 'Too Large' }, 413);
+    const blob = new Blob([new Uint8Array([1])], { type: 'image/png' });
+    const result = await shareNetworkMap({ ...baseConfig, fetch: fetchImpl }, 'sifa', blob);
+    expect(getCall(fetchImpl)[1].body).toBe(blob);
+    expect(result).toMatchObject({ success: false, status: 413 });
+  });
+
+  it('unshareNetworkMap DELETEs with credentials and handles 204', async () => {
+    const fetchImpl = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+    const result = await unshareNetworkMap({ ...baseConfig, fetch: fetchImpl }, 'sifa');
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/share/sifa');
+    expect(init.method).toBe('DELETE');
+    expect(init.credentials).toBe('include');
+    expect(result.success).toBe(true);
+  });
+
+  it('fetchNetworkMapShareStatus GETs with credentials and no-store', async () => {
+    const fetchImpl = jsonFetch({ shared: true, updatedAt: share.updatedAt });
+    const status = await fetchNetworkMapShareStatus({ ...baseConfig, fetch: fetchImpl }, 'sifa');
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/share/sifa');
+    expect(init.method).toBe('GET');
+    expect(init.credentials).toBe('include');
+    expect(init.cache).toBe('no-store');
+    expect(status).toEqual({ shared: true, updatedAt: share.updatedAt });
+  });
+
+  it('fetchPublicNetworkMapShare encodes the handle and sends no credentials', async () => {
+    const body = {
+      handle: 'a b.test',
+      displayName: 'A',
+      graph: 'sifa',
+      updatedAt: share.updatedAt,
+      imageUrl: share.imageUrl,
+    };
+    const fetchImpl = jsonFetch(body);
+    const result = await fetchPublicNetworkMapShare(
+      { ...baseConfig, fetch: fetchImpl },
+      'a b.test',
+      'sifa',
+    );
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/share/by-handle/a%20b.test/sifa');
+    expect(init.credentials).toBeUndefined();
+    expect(result).toEqual(body);
+  });
+
+  it('fetchPublicNetworkMapShare resolves to null on 404', async () => {
+    const fetchImpl = jsonFetch({ error: 'Not Found' }, 404);
+    expect(
+      await fetchPublicNetworkMapShare({ ...baseConfig, fetch: fetchImpl }, 'x.test', 'sifa'),
+    ).toBeNull();
+  });
+
+  it('networkMapShareImageUrl builds an absolute cache-busted URL', () => {
+    expect(
+      networkMapShareImageUrl(
+        'https://api.example',
+        'a b.test',
+        'sifa',
+        '2026-12-30T10:00:00.000Z',
+      ),
+    ).toBe(
+      'https://api.example/api/network-map/share/by-handle/a%20b.test/sifa/image.png?v=2026-12-30T10%3A00%3A00.000Z',
+    );
   });
 });

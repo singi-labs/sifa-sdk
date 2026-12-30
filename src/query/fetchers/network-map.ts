@@ -291,3 +291,96 @@ export async function fetchNetworkMapGraphs(
     ...options,
   });
 }
+
+/** A published share of the viewer's map for one graph. */
+export interface NetworkMapShare {
+  graph: NetworkMapGraph;
+  /** Public page URL of the share. */
+  url: string;
+  /** Absolute URL of the shared PNG. */
+  imageUrl: string;
+  updatedAt: string;
+}
+
+/** Whether the viewer currently shares the map of a graph. */
+export interface NetworkMapShareStatus {
+  shared: boolean;
+  updatedAt?: string;
+}
+
+/** A shared map as seen by anyone, looked up by the sharer's handle. */
+export interface PublicNetworkMapShare {
+  handle: string;
+  displayName: string;
+  avatar?: string;
+  graph: NetworkMapGraph;
+  updatedAt: string;
+  imageUrl: string;
+}
+
+/** Options for the share fetchers. `graph` is a path segment there, not a query parameter. */
+export type NetworkMapShareOptions = Omit<ApiFetchOptions, 'method' | 'body' | 'rawBody'>;
+
+/**
+ * Publish (or replace) the shared PNG of the viewer's map for a graph. Never
+ * throws: returns a {@link WriteResult} carrying the {@link NetworkMapShare}.
+ */
+export async function shareNetworkMap(
+  config: SifaApiConfig,
+  graph: NetworkMapGraph,
+  png: Blob | ArrayBuffer | Uint8Array,
+  options: NetworkMapShareOptions = {},
+): Promise<WriteResult<NetworkMapShare>> {
+  return apiWrite<NetworkMapShare>(
+    config,
+    `/api/network-map/share/${encodeURIComponent(graph)}`,
+    'PUT',
+    { ...options, headers: { ...options.headers, 'Content-Type': 'image/png' }, rawBody: png },
+  );
+}
+
+/** Stop sharing the map of a graph. Never throws. */
+export async function unshareNetworkMap(
+  config: SifaApiConfig,
+  graph: NetworkMapGraph,
+  options: NetworkMapShareOptions = {},
+): Promise<WriteResult> {
+  return apiWrite(config, `/api/network-map/share/${encodeURIComponent(graph)}`, 'DELETE', options);
+}
+
+/** Whether the viewer shares the map of a graph. */
+export async function fetchNetworkMapShareStatus(
+  config: SifaApiConfig,
+  graph: NetworkMapGraph,
+  options: NetworkMapShareOptions = {},
+): Promise<NetworkMapShareStatus> {
+  return apiFetch<NetworkMapShareStatus>(
+    config,
+    `/api/network-map/share/${encodeURIComponent(graph)}`,
+    { credentials: 'include', cache: 'no-store', ...options },
+  );
+}
+
+/** Fetch a shared map by the sharer's handle. Resolves to `null` when nothing is shared (404). */
+export async function fetchPublicNetworkMapShare(
+  config: SifaApiConfig,
+  handle: string,
+  graph: NetworkMapGraph,
+  options: NetworkMapShareOptions = {},
+): Promise<PublicNetworkMapShare | null> {
+  return apiFetchOrNull<PublicNetworkMapShare>(
+    config,
+    `/api/network-map/share/by-handle/${encodeURIComponent(handle)}/${encodeURIComponent(graph)}`,
+    options,
+  );
+}
+
+/** Absolute, cache-busted URL of a shared map PNG. */
+export function networkMapShareImageUrl(
+  baseUrl: string,
+  handle: string,
+  graph: NetworkMapGraph,
+  updatedAt: string,
+): string {
+  return `${baseUrl}/api/network-map/share/by-handle/${encodeURIComponent(handle)}/${graph}/image.png?v=${encodeURIComponent(updatedAt)}`;
+}

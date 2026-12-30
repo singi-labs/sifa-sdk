@@ -455,6 +455,11 @@ export {
   isNetworkMapResponse,
   NETWORK_MAP_GRAPHS,
   saveNetworkMapGroupName,
+  fetchNetworkMapShareStatus,
+  fetchPublicNetworkMapShare,
+  networkMapShareImageUrl,
+  shareNetworkMap,
+  unshareNetworkMap,
   type InitiateNetworkMapOptions,
   type NetworkMapEdge,
   type NetworkMapGenerationJob,
@@ -466,6 +471,10 @@ export {
   type NetworkMapNode,
   type NetworkMapPendingJob,
   type NetworkMapResponse,
+  type NetworkMapShare,
+  type NetworkMapShareOptions,
+  type NetworkMapShareStatus,
+  type PublicNetworkMapShare,
 } from './fetchers/network-map.js';
 
 export { useAtFundLink, useProfile } from './hooks/use-profile.js';
