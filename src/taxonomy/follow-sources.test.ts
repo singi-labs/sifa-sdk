@@ -14,7 +14,7 @@ import { NETWORK_MAP_GRAPHS as QUERY_NETWORK_MAP_GRAPHS } from '../query/fetcher
 
 describe('follow sources registry', () => {
   it('lists the sources in display order', () => {
-    expect(FOLLOW_SOURCE_IDS).toEqual(['sifa', 'bluesky', 'tangled']);
+    expect(FOLLOW_SOURCE_IDS).toEqual(['sifa', 'bluesky', 'tangled', 'standard-site', 'youandme']);
   });
 
   it('keys every entry by its own id', () => {
@@ -26,6 +26,8 @@ describe('follow sources registry', () => {
       'Sifa',
       'Bluesky',
       'Tangled',
+      'Publications',
+      'Met in person',
     ]);
   });
 
@@ -45,7 +47,7 @@ describe('follow sources registry', () => {
   });
 
   it('lists the imported sources that feed suggestions', () => {
-    expect(IMPORTED_FOLLOW_SOURCE_IDS).toEqual(['bluesky', 'tangled']);
+    expect(IMPORTED_FOLLOW_SOURCE_IDS).toEqual(['bluesky', 'tangled', 'standard-site', 'youandme']);
   });
 
   it('describes where each source finds the followed account', () => {
@@ -65,6 +67,21 @@ describe('follow sources registry', () => {
         legacy: true,
       },
     ]);
+    // A subscription points at a publication; the followed account is its owner.
+    // Leaflet's own records predate standard.site and are read alongside it.
+    expect(FOLLOW_SOURCES['standard-site'].collections).toEqual([
+      {
+        nsid: 'site.standard.graph.subscription',
+        subject: { kind: 'uriAuthority', field: 'publication' },
+      },
+      {
+        nsid: 'pub.leaflet.graph.subscription',
+        subject: { kind: 'uriAuthority', field: 'publication' },
+      },
+    ]);
+    expect(FOLLOW_SOURCES.youandme.collections).toEqual([
+      { nsid: 'at.youandme.connection', subject: { kind: 'field', field: 'subject' } },
+    ]);
   });
 
   it('describes how each source ingests and relates', () => {
@@ -72,14 +89,24 @@ describe('follow sources registry', () => {
       'firehose',
       'pds-import',
       'pds-import',
+      'pds-import',
+      'pds-import',
     ]);
-    for (const id of FOLLOW_SOURCE_IDS) expect(FOLLOW_SOURCES[id].relation).toBe('follow');
+    expect(FOLLOW_SOURCE_IDS.map((id) => FOLLOW_SOURCES[id].relation)).toEqual([
+      'follow',
+      'follow',
+      'follow',
+      'subscription',
+      'connection',
+    ]);
   });
 });
 
 describe('network map graphs', () => {
   it('derives the graphs from the sources that can be a map', () => {
-    expect(NETWORK_MAP_GRAPHS).toEqual(['sifa', 'bluesky', 'tangled']);
+    // You & Me connections are too few per person to draw a map from.
+    expect(NETWORK_MAP_GRAPHS).toEqual(['sifa', 'bluesky', 'tangled', 'standard-site']);
+    expect(isNetworkMapGraph('youandme')).toBe(false);
     expect(isNetworkMapGraph('bluesky')).toBe(true);
     expect(isNetworkMapGraph('grain')).toBe(false);
   });
@@ -104,5 +131,11 @@ describe('network map graphs', () => {
       autoBuild: false,
       liveFetch: false,
     });
+    expect(FOLLOW_SOURCES['standard-site'].map).toEqual({
+      alwaysShown: false,
+      autoBuild: false,
+      liveFetch: false,
+    });
+    expect(FOLLOW_SOURCES.youandme.map).toBeNull();
   });
 });

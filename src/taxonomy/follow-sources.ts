@@ -17,7 +17,10 @@ export type FollowSubjectFrom =
   | { kind: 'field'; field: string }
   /** The DID is the record key. */
   | { kind: 'rkey' }
-  /** The owner (authority DID) of an AT-URI in a record field, e.g. a publication. */
+  /**
+   * The owner of an AT-URI in a record field, e.g. a publication: the URI's
+   * authority, which must be a DID (an AT-URI with a handle authority is skipped).
+   */
   | { kind: 'uriAuthority'; field: string };
 
 export interface FollowSourceCollection {
@@ -54,7 +57,7 @@ export interface FollowSourceDefinition {
   label: string;
   /** Activity app registry id, for the logo. Absent for Sifa itself. */
   appId?: string;
-  /** Current collection first; `legacy` collections after. */
+  /** Every non-legacy collection is read and merged; `legacy` ones come last. */
   collections: readonly FollowSourceCollection[];
   relation: FollowRelation;
   /** A real Sifa follow: counts on profiles, in search and in mutuals. */
@@ -95,6 +98,36 @@ const SOURCES = {
     native: false,
     ingest: 'pds-import',
     map: { alwaysShown: false, autoBuild: false, liveFetch: false },
+  },
+  'standard-site': {
+    label: 'Publications',
+    appId: 'standard',
+    collections: [
+      {
+        nsid: 'site.standard.graph.subscription',
+        subject: { kind: 'uriAuthority', field: 'publication' },
+      },
+      // Leaflet's own collection: subscriptions made before Leaflet wrote
+      // standard.site records were never migrated, so both are read.
+      {
+        nsid: 'pub.leaflet.graph.subscription',
+        subject: { kind: 'uriAuthority', field: 'publication' },
+      },
+    ],
+    relation: 'subscription',
+    native: false,
+    ingest: 'pds-import',
+    map: { alwaysShown: false, autoBuild: false, liveFetch: false },
+  },
+  youandme: {
+    label: 'Met in person',
+    appId: 'youandme',
+    // Both people write a record naming the other; one alone is not a connection.
+    collections: [{ nsid: 'at.youandme.connection', subject: SUBJECT_FIELD }],
+    relation: 'connection',
+    native: false,
+    ingest: 'pds-import',
+    map: null,
   },
 } as const satisfies Record<string, FollowSourceDefinition>;
 

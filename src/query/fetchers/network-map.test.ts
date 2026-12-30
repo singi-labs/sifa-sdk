@@ -250,7 +250,7 @@ describe('network map group names', () => {
 
 describe('network map graphs', () => {
   it('lists the supported graphs', () => {
-    expect(NETWORK_MAP_GRAPHS).toEqual(['sifa', 'bluesky', 'tangled']);
+    expect(NETWORK_MAP_GRAPHS).toEqual(['sifa', 'bluesky', 'tangled', 'standard-site']);
   });
 
   it('sends no body when initiating without options', async () => {
