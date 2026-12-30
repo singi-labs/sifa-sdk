@@ -6,6 +6,7 @@ import {
   deleteNetworkMapGroupName,
   fetchNetworkMapGroupNames,
   saveNetworkMapGroupName,
+  fetchNetworkMapPerson,
   fetchNetworkMapShareStatus,
   fetchPublicNetworkMapShare,
   networkMapShareImageUrl,
@@ -425,5 +426,30 @@ describe('network map share', () => {
     ).toBe(
       'https://api.example/api/network-map/share/by-handle/a%20b.test/sifa/image.png?v=2026-12-30T10%3A00%3A00.000Z',
     );
+  });
+});
+
+describe('fetchNetworkMapPerson', () => {
+  it('GETs the encoded DID with graph and credentials', async () => {
+    const card = {
+      did: 'did:plc:a',
+      handle: 'a.test',
+      followers: { bluesky: 10, sifa: null, tangled: null },
+      sifaProfile: true,
+    };
+    const fetchImpl = jsonFetch(card);
+    const result = await fetchNetworkMapPerson({ ...baseConfig, fetch: fetchImpl }, 'did:plc:a');
+    const [url, init] = getCall(fetchImpl);
+    expect(url).toBe('https://api.example/api/network-map/person/did%3Aplc%3Aa');
+    expect(init.method).toBe('GET');
+    expect(init.credentials).toBe('include');
+    expect(result).toEqual(card);
+  });
+
+  it('throws on errors', async () => {
+    const fetchImpl = jsonFetch({ error: 'Not Found' }, 404);
+    await expect(
+      fetchNetworkMapPerson({ ...baseConfig, fetch: fetchImpl }, 'did:plc:a'),
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

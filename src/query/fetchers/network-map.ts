@@ -384,3 +384,26 @@ export function networkMapShareImageUrl(
 ): string {
   return `${baseUrl}/api/network-map/share/by-handle/${encodeURIComponent(handle)}/${graph}/image.png?v=${encodeURIComponent(updatedAt)}`;
 }
+
+/** Details about one person on the viewer's map, shown when the viewer selects them. */
+export interface NetworkMapPersonCard {
+  did: string;
+  handle: string;
+  /** Follower counts per network; `null` when unknown or not applicable. */
+  followers: { bluesky: number | null; sifa: number | null; tangled: number | null };
+  /** Whether they have a Sifa profile page. */
+  sifaProfile: boolean;
+}
+
+/** Fetch the person card of someone on the viewer's map. */
+export async function fetchNetworkMapPerson(
+  config: SifaApiConfig,
+  did: string,
+  options: NetworkMapShareOptions = {},
+): Promise<NetworkMapPersonCard> {
+  return apiFetch<NetworkMapPersonCard>(
+    config,
+    `/api/network-map/person/${encodeURIComponent(did)}`,
+    { credentials: 'include', ...options },
+  );
+}
