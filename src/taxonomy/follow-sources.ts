@@ -17,7 +17,10 @@ export type FollowSubjectFrom =
   | { kind: 'field'; field: string }
   /** The DID is the record key. */
   | { kind: 'rkey' }
-  /** The owner (authority DID) of an AT-URI in a record field, e.g. a publication. */
+  /**
+   * The owner of an AT-URI in a record field, e.g. a publication: the URI's
+   * authority, which must be a DID (an AT-URI with a handle authority is skipped).
+   */
   | { kind: 'uriAuthority'; field: string };
 
 export interface FollowSourceCollection {
@@ -104,7 +107,8 @@ const SOURCES = {
         nsid: 'site.standard.graph.subscription',
         subject: { kind: 'uriAuthority', field: 'publication' },
       },
-      // Leaflet's subscriptions from before it moved to standard.site.
+      // Leaflet's own collection: subscriptions made before Leaflet wrote
+      // standard.site records were never migrated, so both are read.
       {
         nsid: 'pub.leaflet.graph.subscription',
         subject: { kind: 'uriAuthority', field: 'publication' },
