@@ -23,6 +23,7 @@ async function waitFor(assertion: () => void, timeout = 1000): Promise<void> {
 afterEach(() => {
   document.body.innerHTML = '';
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('<sifa-badge>', () => {
@@ -60,6 +61,44 @@ describe('<sifa-badge>', () => {
     const link = root.querySelector('a.card') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('https://sifa.id/p/gui.do');
     expect(link.getAttribute('aria-label')).toBe('Guido Jansen on Sifa');
+  });
+
+  it('reads the profile from sifa.id by default, the host that serves the API', async () => {
+    const fetchMock = jsonFetch({ did: 'did:plc:abc', handle: 'gui.do', claimed: true });
+    vi.stubGlobal('fetch', fetchMock);
+    const el = document.createElement('sifa-badge');
+    el.setAttribute('handle', 'gui.do');
+    document.body.append(el);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(vi.mocked(fetchMock).mock.calls[0]?.[0]).toEqual(
+      expect.stringMatching(/^https:\/\/sifa\.id\/xrpc\/id\.sifa\.getProfileView/),
+    );
+  });
+
+  it('uses the api attribute when set', async () => {
+    const fetchMock = jsonFetch({ did: 'did:plc:abc', handle: 'gui.do', claimed: true });
+    vi.stubGlobal('fetch', fetchMock);
+    const el = document.createElement('sifa-badge');
+    el.setAttribute('handle', 'gui.do');
+    el.setAttribute('api', 'https://appview.example');
+    document.body.append(el);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(vi.mocked(fetchMock).mock.calls[0]?.[0]).toEqual(
+      expect.stringMatching(/^https:\/\/appview\.example\/xrpc\//),
+    );
+  });
+
+  it('accepts an api attribute with a trailing slash', async () => {
+    const fetchMock = jsonFetch({ did: 'did:plc:abc', handle: 'gui.do', claimed: true });
+    vi.stubGlobal('fetch', fetchMock);
+    const el = document.createElement('sifa-badge');
+    el.setAttribute('handle', 'gui.do');
+    el.setAttribute('api', 'https://sifa.id/');
+    document.body.append(el);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(vi.mocked(fetchMock).mock.calls[0]?.[0]).toEqual(
+      expect.stringMatching(/^https:\/\/sifa\.id\/xrpc\//),
+    );
   });
 
   it('prompts when neither handle nor did is set', async () => {
