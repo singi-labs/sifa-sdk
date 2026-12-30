@@ -291,10 +291,21 @@ describe('fetchLatestFeaturedProfile', () => {
 });
 
 describe('fetchFollowing', () => {
-  it('returns empty follows on error', async () => {
-    const fetchImpl = jsonFetch({}, 500);
-    const result = await fetchFollowing({ ...baseConfig, fetch: fetchImpl });
-    expect(result).toEqual({ follows: [] });
+  // A failed request must not look like an empty list: the caller shows an
+  // error state with Retry instead of "your network is empty".
+  it('throws ApiError on a non-ok response', async () => {
+    const fetchImpl = jsonFetch({}, 502);
+    await expect(fetchFollowing({ ...baseConfig, fetch: fetchImpl })).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 502,
+    });
+  });
+
+  it('rethrows network errors', async () => {
+    const fetchImpl = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    await expect(fetchFollowing({ ...baseConfig, fetch: fetchImpl })).rejects.toThrow(
+      'Failed to fetch',
+    );
   });
 
   it('builds query string from optional opts', async () => {
