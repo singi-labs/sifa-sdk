@@ -2,6 +2,7 @@ import {
   apiFetch,
   apiFetchOrNull,
   apiWrite,
+  encodeIdentifier,
   type ApiFetchOptions,
   type SifaApiConfig,
   type WriteResult,
@@ -295,23 +296,30 @@ export async function fetchNetworkMapGraphs(
 /** A published share of the viewer's map for one graph. */
 export interface NetworkMapShare {
   graph: NetworkMapGraph;
-  /** Public page URL of the share. */
+  /** Public page path on the web origin, e.g. `/p/<handle>/map/<graph>`. */
   url: string;
-  /** Absolute URL of the shared PNG. */
+  /**
+   * Root-relative path of the shared PNG on the API origin, with a `?v=<epoch ms>`
+   * version query, e.g. `/api/network-map/share/by-handle/<handle>/<graph>/image.png?v=1`.
+   */
   imageUrl: string;
   updatedAt: string;
+  /** `false` when the public page would 404 for this account. */
+  visible?: boolean;
 }
 
 /** Whether the viewer currently shares the map of a graph. */
 export interface NetworkMapShareStatus {
   shared: boolean;
   updatedAt?: string;
+  /** `false` when the public page would 404 for this account. */
+  visible?: boolean;
 }
 
 /** A shared map as seen by anyone, looked up by the sharer's handle. */
 export interface PublicNetworkMapShare {
   handle: string;
-  displayName: string;
+  displayName: string | null;
   avatar?: string;
   graph: NetworkMapGraph;
   updatedAt: string;
@@ -331,11 +339,14 @@ export async function shareNetworkMap(
   png: Blob | ArrayBuffer | Uint8Array,
   options: NetworkMapShareOptions = {},
 ): Promise<WriteResult<NetworkMapShare>> {
+  const headers = Object.fromEntries(
+    Object.entries(options.headers ?? {}).filter(([name]) => name.toLowerCase() !== 'content-type'),
+  );
   return apiWrite<NetworkMapShare>(
     config,
     `/api/network-map/share/${encodeURIComponent(graph)}`,
     'PUT',
-    { ...options, headers: { ...options.headers, 'Content-Type': 'image/png' }, rawBody: png },
+    { ...options, headers: { ...headers, 'Content-Type': 'image/png' }, rawBody: png },
   );
 }
 
@@ -370,27 +381,32 @@ export async function fetchPublicNetworkMapShare(
 ): Promise<PublicNetworkMapShare | null> {
   return apiFetchOrNull<PublicNetworkMapShare>(
     config,
-    `/api/network-map/share/by-handle/${encodeURIComponent(handle)}/${encodeURIComponent(graph)}`,
+    `/api/network-map/share/by-handle/${encodeIdentifier(handle)}/${encodeURIComponent(graph)}`,
     options,
   );
 }
 
-/** Absolute, cache-busted URL of a shared map PNG. */
+/**
+ * Absolute, cache-busted URL of a shared map PNG. The `imageUrl` the API
+ * returns already carries a `?v=` version query; use this only when building
+ * the URL yourself.
+ */
 export function networkMapShareImageUrl(
   baseUrl: string,
   handle: string,
   graph: NetworkMapGraph,
   updatedAt: string,
 ): string {
-  return `${baseUrl}/api/network-map/share/by-handle/${encodeURIComponent(handle)}/${graph}/image.png?v=${encodeURIComponent(updatedAt)}`;
+  return `${baseUrl}/api/network-map/share/by-handle/${encodeIdentifier(handle)}/${graph}/image.png?v=${encodeURIComponent(updatedAt)}`;
 }
 
 /** Details about one person on the viewer's map, shown when the viewer selects them. */
 export interface NetworkMapPersonCard {
   did: string;
-  handle: string;
+  /** `null` when neither Sifa nor Bluesky knows the person. */
+  handle: string | null;
   /** Follower counts per network; `null` when unknown or not applicable. */
-  followers: { bluesky: number | null; sifa: number | null; tangled: number | null };
+  followers: { bluesky: number | null; sifa: number; tangled: number | null };
   /** Whether they have a Sifa profile page. */
   sifaProfile: boolean;
 }
@@ -403,7 +419,7 @@ export async function fetchNetworkMapPerson(
 ): Promise<NetworkMapPersonCard> {
   return apiFetch<NetworkMapPersonCard>(
     config,
-    `/api/network-map/person/${encodeURIComponent(did)}`,
+    `/api/network-map/person/${encodeIdentifier(did)}`,
     { credentials: 'include', ...options },
   );
 }
