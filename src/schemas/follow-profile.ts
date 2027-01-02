@@ -46,6 +46,7 @@ export const FollowProfileSchema = z.object({
   avatarUrl: z.string().optional(),
   source: z.string(),
   claimed: z.boolean(),
+  followedOnSifa: z.boolean().optional(),
   followedAt: datetimeSchema,
   blueskyVerified: z.boolean().optional(),
   blueskyVerifiedAt: datetimeSchema.nullable().optional(),
