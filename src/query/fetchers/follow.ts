@@ -18,6 +18,12 @@ export interface FollowProfile {
   /** A {@link FollowSourceId}; a newer API can send an id this SDK version does not know. */
   source: string;
   claimed: boolean;
+  /**
+   * The viewer also follows this account on Sifa, whichever source the row
+   * came from (a source-filtered list shows that source only). Absent on
+   * older API responses: fall back to `source === 'sifa'`.
+   */
+  followedOnSifa?: boolean;
   followedAt: string;
   blueskyVerified?: boolean;
   blueskyVerifiedAt?: string | null;

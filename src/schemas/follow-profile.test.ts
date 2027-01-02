@@ -22,6 +22,12 @@ describe('FollowProfileSchema', () => {
     followedAt: NOW,
   };
 
+  it('keeps followedOnSifa when present and allows it to be absent', () => {
+    expect(FollowProfileSchema.parse({ ...ROW, followedOnSifa: true }).followedOnSifa).toBe(true);
+    expect(FollowProfileSchema.parse({ ...ROW, followedOnSifa: false }).followedOnSifa).toBe(false);
+    expect(FollowProfileSchema.parse(ROW).followedOnSifa).toBeUndefined();
+  });
+
   it('keeps verificationBadges when present (sifa-workspace#260)', () => {
     const badges = [
       { provider: 'bluesky', verifiedAt: NOW },
