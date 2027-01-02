@@ -1,5 +1,11 @@
 # @singi-labs/sifa-sdk
 
+## 0.27.1
+
+### Patch Changes
+
+- d1047f5: New optional `followedOnSifa` field on FollowProfile and FollowProfileSchema tells you whether the viewer also follows an account on Sifa.
+
 ## 0.27.0
 
 ### Minor Changes
